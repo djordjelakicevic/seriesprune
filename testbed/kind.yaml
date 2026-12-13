@@ -1,0 +1,6 @@
+# Single-node kind cluster. The node image is passed with --image from
+# versions.env so the pin lives in one place.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane

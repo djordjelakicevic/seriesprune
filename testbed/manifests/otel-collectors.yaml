@@ -1,0 +1,148 @@
+# Metrics pipeline:
+#
+#   ServiceMonitors --> Target Allocator --(per-node targets)--> agent (DaemonSet)
+#                                                                  | OTLP
+#                                                                  v
+#                                                            gateway (Deployment)
+#                                                                  | Prometheus remote write
+#                                                                  v
+#                                                     Mimir /api/v1/push (tenant ${TENANT})
+#
+# In-cluster hops are plaintext on purpose (testbed). seriesprune's own
+# clients always verify TLS.
+#
+# ${OTEL_COLLECTOR_IMAGE} and ${TENANT} are substituted by testbed/lib.sh:render.
+
+# --- Target Allocator RBAC ---------------------------------------------------
+# The TA discovers targets itself, so it needs read access to the objects
+# ServiceMonitors/PodMonitors point at, plus the monitors themselves.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: agent-targetallocator
+  namespace: otel
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: otel-agent-targetallocator
+rules:
+  - apiGroups: [""]
+    resources: [pods, nodes, services, endpoints, namespaces, configmaps, secrets]
+    verbs: [get, list, watch]
+  - apiGroups: [discovery.k8s.io]
+    resources: [endpointslices]
+    verbs: [get, list, watch]
+  - apiGroups: [networking.k8s.io]
+    resources: [ingresses]
+    verbs: [get, list, watch]
+  - apiGroups: [monitoring.coreos.com]
+    resources: [servicemonitors, podmonitors, scrapeconfigs, probes]
+    verbs: [get, list, watch]
+  - nonResourceURLs: [/metrics]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: otel-agent-targetallocator
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: otel-agent-targetallocator
+subjects:
+  - kind: ServiceAccount
+    name: agent-targetallocator
+    namespace: otel
+---
+# --- Gateway: receives OTLP from agents, remote-writes to Mimir --------------
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: gateway
+  namespace: otel
+spec:
+  mode: deployment
+  replicas: 1
+  image: ${OTEL_COLLECTOR_IMAGE}
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  config:
+    receivers:
+      otlp:
+        protocols:
+          grpc:
+            endpoint: 0.0.0.0:4317
+    processors:
+      memory_limiter:
+        check_interval: 1s
+        limit_percentage: 80
+        spike_limit_percentage: 20
+      batch: {}
+    exporters:
+      # Remote write keeps Prometheus metric names exactly as scraped, which
+      # matters: the analyzer matches dashboard PromQL against these names.
+      prometheusremotewrite:
+        endpoint: http://mimir.mimir.svc:8080/api/v1/push
+        headers:
+          X-Scope-OrgID: ${TENANT}
+        resource_to_telemetry_conversion:
+          enabled: false
+    service:
+      pipelines:
+        metrics:
+          receivers: [otlp]
+          processors: [memory_limiter, batch]
+          exporters: [prometheusremotewrite]
+---
+# --- Agent: one per node, scrapes the targets the TA assigns to its node -----
+apiVersion: opentelemetry.io/v1beta1
+kind: OpenTelemetryCollector
+metadata:
+  name: agent
+  namespace: otel
+spec:
+  mode: daemonset
+  image: ${OTEL_COLLECTOR_IMAGE}
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+  targetAllocator:
+    enabled: true
+    serviceAccount: agent-targetallocator
+    allocationStrategy: per-node
+    prometheusCR:
+      enabled: true
+      scrapeInterval: 30s
+      # Empty selectors = every ServiceMonitor / PodMonitor in every namespace.
+      serviceMonitorSelector: {}
+      podMonitorSelector: {}
+  config:
+    receivers:
+      prometheus:
+        config:
+          scrape_configs: [] # filled in at runtime by the Target Allocator
+    processors:
+      memory_limiter:
+        check_interval: 1s
+        limit_percentage: 80
+        spike_limit_percentage: 20
+      batch: {}
+    exporters:
+      otlp:
+        endpoint: gateway-collector.otel.svc:4317
+        tls:
+          insecure: true
+    service:
+      pipelines:
+        metrics:
+          receivers: [prometheus]
+          processors: [memory_limiter, batch]
+          exporters: [otlp]

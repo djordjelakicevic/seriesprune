@@ -1,0 +1,16 @@
+# What the Target Allocator scrapes. Each backend's own /metrics gives the
+# testbed real, varied series to analyze from day one (avalanche and
+# kube-state-metrics come later).
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: mimir
+  namespace: mimir
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: mimir
+  endpoints:
+    - port: http-metrics
+      path: /metrics
+      interval: 30s

@@ -1,0 +1,55 @@
+# Grafana with Mimir and Loki provisioned as data sources. Testbed only.
+#
+# Admin password: not set here. The chart generates a random one into the
+# Secret grafana/grafana; `make testbed-status` shows how to read it.
+
+persistence:
+  enabled: false # everything is provisioned from config, nothing to keep
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    memory: 512Mi
+
+datasources:
+  datasources.yaml:
+    apiVersion: 1
+    datasources:
+      - name: Mimir
+        uid: mimir
+        type: prometheus
+        access: proxy
+        url: http://mimir.mimir.svc:8080/prometheus
+        isDefault: true
+        jsonData:
+          prometheusType: Mimir
+          httpMethod: POST
+          httpHeaderName1: X-Scope-OrgID
+        secureJsonData:
+          httpHeaderValue1: demo # tenant id, not a secret
+      - name: Loki
+        uid: loki
+        type: loki
+        access: proxy
+        url: http://loki.loki.svc:3100
+        jsonData:
+          httpHeaderName1: X-Scope-OrgID
+        secureJsonData:
+          httpHeaderValue1: demo
+
+# Public kube-prometheus mixin dashboards will be loaded as ConfigMaps
+# labelled grafana_dashboard=1; the sidecar picks them up.
+sidecar:
+  dashboards:
+    enabled: true
+    label: grafana_dashboard
+    labelValue: "1"
+    searchNamespace: ALL
+
+grafana.ini:
+  analytics:
+    reporting_enabled: false
+    check_for_updates: false
+    check_for_plugin_updates: false

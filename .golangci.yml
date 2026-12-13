@@ -1,0 +1,47 @@
+# golangci-lint v2 config. Run with `make lint`.
+# Docs: https://golangci-lint.run/docs/configuration/file/
+version: "2"
+
+run:
+  timeout: 5m
+
+linters:
+  # "standard" = errcheck, govet, ineffassign, staticcheck, unused.
+  default: standard
+  enable:
+    - bodyclose     # HTTP response bodies must be closed (we write many API clients)
+    - noctx         # HTTP requests must carry a context (timeouts, cancellation)
+    - gosec         # security checks: TLS config, file perms, etc.
+    - errorlint     # use errors.Is/As and %w correctly
+    - misspell
+    - unconvert
+    - gocritic
+    - revive        # style: exported identifiers documented, naming
+  settings:
+    gosec:
+      excludes:
+        - G104 # duplicate of errcheck
+    revive:
+      rules:
+        - name: exported
+        - name: package-comments
+        - name: var-naming
+        - name: indent-error-flow
+        - name: error-strings
+        - name: error-naming
+  exclusions:
+    presets:
+      - std-error-handling
+    rules:
+      # Tests may use weak randomness, ignore errors on Close, etc.
+      - path: _test\.go
+        linters: [gosec, errcheck]
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/djordjelakicevic/seriesprune
