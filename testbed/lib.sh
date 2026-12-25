@@ -37,6 +37,29 @@ require_docker() {
   docker info >/dev/null 2>&1 || die "cannot use Docker: is it running? You may need sudo"
 }
 
+# wait_for_restart <time>: after the cluster was stopped, wait until every pod
+# has started again since <time> and is ready. Kubernetes keeps showing the old
+# "ready" for a while, so asking only for readiness is not enough.
+wait_for_restart() {
+  local waiting=""
+  for _ in $(seq 90); do
+    waiting="$(kubectl get pods -A -o json 2>/dev/null | python3 -I -c '
+import json, sys
+since = sys.argv[1][:19]  # 2026-01-31T12:00:00, which sorts as text
+for pod in json.load(sys.stdin)["items"]:
+    status = pod["status"]
+    if status.get("phase") == "Succeeded":
+        continue
+    ready = any(c["type"] == "Ready" and c["status"] == "True" for c in status.get("conditions", []))
+    started = [c["state"].get("running", {}).get("startedAt", "") for c in status.get("containerStatuses", [])]
+    if not ready or not started or min(started)[:19] < since:
+        print(pod["metadata"]["name"])
+' "$1" 2>/dev/null)" && [[ -z $waiting ]] && return
+    sleep 2
+  done
+  log "still not ready, continuing anyway: ${waiting//$'\n'/ }"
+}
+
 # When run with sudo, give the state files back to the user who called it, so
 # looking at the testbed later does not need sudo.
 share_state() {
@@ -61,6 +84,9 @@ helm_install() {
 FORWARDS=()
 trap '((${#FORWARDS[@]} == 0)) || kill "${FORWARDS[@]}" 2>/dev/null || true' EXIT
 forward() {
+  if (exec 3<>"/dev/tcp/127.0.0.1/$3") 2>/dev/null; then
+    die "port $3 is already in use: is testbed-open running in another terminal?"
+  fi
   kubectl -n "$1" port-forward "svc/$2" "$3:$4" >/dev/null 2>&1 &
   FORWARDS+=($!)
   for _ in $(seq 50); do

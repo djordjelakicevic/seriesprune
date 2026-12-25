@@ -10,6 +10,7 @@ make testbed-smoke   # scraped series reach Mimir?
 make testbed-status  # pods + port-forward commands
 make testbed-open    # Grafana and Mimir on localhost, until Ctrl+C
 make testbed-load    # reload example data, renew the Grafana token
+sudo make testbed-stop # pause it, to free memory; testbed-up resumes
 sudo make testbed-down # delete everything
 ```
 

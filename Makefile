@@ -13,7 +13,7 @@ BIN := bin/seriesprune
 PKG := ./...
 
 .DEFAULT_GOAL := help
-.PHONY: help build test lint fmt tidy licenses vuln release-check clean testbed-up testbed-down testbed-status testbed-smoke testbed-open testbed-load
+.PHONY: help build test lint fmt tidy licenses vuln release-check clean testbed-up testbed-down testbed-status testbed-smoke testbed-open testbed-load testbed-stop
 
 help: ## Show this help
 	@awk 'BEGIN{FS=":.*## "} /^[a-zA-Z_-]+:.*## /{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -49,6 +49,9 @@ clean: ## Remove build output
 
 testbed-up: ## Create the kind testbed (Mimir, Loki, Grafana, OTel Operator)
 	./testbed/up.sh
+
+testbed-stop: ## Stop the testbed to free memory; testbed-up starts it again
+	docker stop seriesprune-testbed-control-plane
 
 testbed-down: ## Delete the kind testbed
 	./testbed/down.sh

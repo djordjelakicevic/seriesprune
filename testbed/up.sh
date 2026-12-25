@@ -3,7 +3,7 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-require docker kind kubectl helm envsubst
+require docker kind kubectl helm envsubst python3
 require_docker
 
 # A new testbed downloads about 5 GB of images.
@@ -15,7 +15,13 @@ fi
 
 # 1. Cluster -------------------------------------------------------------------
 if cluster_exists; then
-  log "kind cluster $CLUSTER exists; refreshing kubeconfig"
+  log "kind cluster $CLUSTER exists"
+  node="$CLUSTER-control-plane"
+  if [[ "$(docker inspect --format '{{.State.Running}}' "$node")" != true ]]; then
+    log "it was stopped (testbed-stop or a reboot); starting it"
+    docker start "$node" >/dev/null
+    resumed="$(docker inspect --format '{{.State.StartedAt}}' "$node")"
+  fi
   kind export kubeconfig --name "$CLUSTER" --kubeconfig "$KUBECONFIG" >/dev/null
 else
   log "creating kind cluster $CLUSTER ($KIND_NODE_IMAGE)"
@@ -23,6 +29,11 @@ else
     --config "$TESTBED_DIR/kind.yaml" --kubeconfig "$KUBECONFIG" --wait 120s
 fi
 share_state
+for _ in $(seq 60); do kubectl get --raw=/readyz >/dev/null 2>&1 && break; sleep 1; done
+if [[ -n ${resumed:-} ]]; then
+  log "waiting for everything to start again (about a minute)"
+  wait_for_restart "$resumed"
+fi
 kubectl apply -f "$TESTBED_DIR/manifests/namespaces.yaml"
 
 # 2. CRDs the Target Allocator reads (ServiceMonitor, PodMonitor, ...) ---------
