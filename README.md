@@ -1,6 +1,6 @@
 # seriesprune
 
-> Working name. Pre-alpha: nothing is analyzed yet.
+> Working name. Pre-alpha: only single PromQL queries can be analyzed so far.
 
 A **read-only** analyzer for self-hosted Grafana Mimir and Prometheus. It works
 out which metrics and labels nobody uses (from Grafana dashboards, ruler rules,
@@ -9,6 +9,18 @@ OTel Collector processors and Prometheus Operator `metricRelabelings`,
 delivered as a Git pull request.
 
 It never writes to Grafana, Mimir or Loki.
+
+## Try it
+
+```sh
+make build
+./bin/seriesprune analyze --query 'sum by (job) (rate(http_requests_total{code="500"}[5m]))'
+```
+
+```
+METRIC               LABELS USED
+http_requests_total  code, job
+```
 
 ## Quick start (development)
 

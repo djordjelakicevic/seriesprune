@@ -28,7 +28,7 @@ It is read-only: it never writes to Grafana, Mimir, Prometheus or Loki.`,
 	}
 
 	root.AddCommand(
-		notImplemented("analyze", "Work out which metrics and labels are used"),
+		analyzeCommand(),
 		notImplemented("recommend", "Recommend metrics and labels to drop"),
 		notImplemented("generate", "Generate config that applies the recommendations"),
 	)
