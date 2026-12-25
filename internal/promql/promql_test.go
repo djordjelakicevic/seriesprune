@@ -121,6 +121,37 @@ func TestAnalyze(t *testing.T) {
 	}
 }
 
+func TestAnalyzeDashboard(t *testing.T) {
+	numbers := map[string]bool{"scale": true}
+	tests := []struct{ name, query, want string }{
+		{"known number", `sum(x) * $scale`, "x:"},
+		{"other variable could be a metric", `sum(x) / $other`, "x:\n{__name__=~\".*\"}: *"},
+		{"built-in number", `sum(x) / $__range_s`, "x:"},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := AnalyzeDashboard(tt.query, numbers)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if format(got) != tt.want {
+				t.Errorf("AnalyzeDashboard(%q)\n got: %s\nwant: %s", tt.query, format(got), tt.want)
+			}
+		})
+	}
+}
+
+func TestErrorsHideLabelValues(t *testing.T) {
+	for _, query := range []string{`up "secret"`, `up{a "se\"secret"}`, `up{a='secret' 'secret'}`} {
+		_, err := Analyze(query)
+		if err == nil {
+			t.Errorf("Analyze(%q) succeeded, want an error", query)
+		} else if strings.Contains(err.Error(), "secret") {
+			t.Errorf("Analyze(%q) error reveals a label value: %v", query, err)
+		}
+	}
+}
+
 func TestAnalyzeInvalid(t *testing.T) {
 	for _, query := range []string{``, `sum(`, `up{`, `rate(up)`, `$a $b $c $d $e $f $g $h $i $j`} {
 		if got, err := Analyze(query); err == nil {

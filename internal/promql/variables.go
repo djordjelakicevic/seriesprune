@@ -1,6 +1,7 @@
 package promql
 
 import (
+	"errors"
 	"regexp"
 	"strings"
 
@@ -15,9 +16,6 @@ import (
 // on the position: a duration inside [...], a name after by(...), and so on.
 // Where the position alone does not decide it, a variable has several
 // candidates and the first combination that parses is used.
-//
-// Known limit: a bare variable after an operator, as in `a / $x`, is taken to
-// be a number. If $x holds a metric name, that metric is not reported.
 
 // placeholder stands in for a variable's unknown text. Code that reads the
 // parsed query checks for it, to know that a name is not a real one.
@@ -52,9 +50,10 @@ var promParser = parser.NewParser(parser.Options{
 // segment is a piece of a query: fixed text, or a variable's candidates.
 type segment []string
 
-// parse parses a query that may contain Grafana variables.
-func parse(query string) (parser.Expr, error) {
-	segments := split(query)
+// parse parses a query that may contain Grafana variables. isNumber decides
+// whether a variable after an operator is a number or a metric.
+func parse(query string, isNumber func(name string) bool) (parser.Expr, error) {
+	segments := split(query, isNumber)
 	attempts := 0
 	var firstErr error
 
@@ -85,11 +84,21 @@ func parse(query string) (parser.Expr, error) {
 	if expr := try(0, ""); expr != nil {
 		return expr, nil
 	}
-	return nil, firstErr
+	return nil, withoutValues(firstErr)
+}
+
+// stringRE finds quoted query strings in the parser's error messages, such as
+// unexpected string "\"prod\"".
+var stringRE = regexp.MustCompile(`string "(?:\\.|[^"\\])*"`)
+
+// withoutValues removes strings from a parse error. They can be label values,
+// which must not end up in logs.
+func withoutValues(err error) error {
+	return errors.New(stringRE.ReplaceAllString(err.Error(), "string"))
 }
 
 // split cuts a query into fixed text and variables.
-func split(query string) []segment {
+func split(query string, isNumber func(name string) bool) []segment {
 	var (
 		segments []segment
 		text     strings.Builder // fixed text since the last variable
@@ -100,6 +109,7 @@ func split(query string) []segment {
 		if m := variableRE.FindStringSubmatch(query[i:]); m != nil {
 			end := i + len(m[0])
 			v := variable{name: m[1] + m[2] + m[3], before: query[:i], after: query[end:], inString: quote != 0}
+			v.number = isNumber(v.name)
 			if len(open) > 0 {
 				v.bracket = open[len(open)-1]
 			}
@@ -142,6 +152,7 @@ type variable struct {
 	name          string
 	before, after string // the query text on either side
 	inString      bool
+	number        bool // known, or assumed, to contain a number
 	bracket       byte // innermost open bracket, 0 if none
 }
 
@@ -170,7 +181,7 @@ func (v variable) candidates() segment {
 		return segment{"sum"}
 	case callRE.MatchString(v.after):
 		return segment{"abs", "rate", "sum"} // a function; abs keeps all labels
-	case operatorRE.MatchString(v.before):
+	case operatorRE.MatchString(v.before) && v.number:
 		return segment{"1", placeholder}
 	default:
 		return segment{placeholder, "1", "5m"}

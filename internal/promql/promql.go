@@ -53,8 +53,22 @@ func (s Selector) Matches(metric string) bool {
 // Analyze returns the metrics a query reads, sorted by name, one entry per
 // metric. The query may contain Grafana variables such as $__rate_interval or
 // ${job}; see variables.go for how they are handled.
+//
+// A bare variable after an operator, as in `a / $x`, is taken to be a number.
+// Use AnalyzeDashboard when the dashboard's variables are known.
 func Analyze(query string) ([]Selector, error) {
-	expr, err := parse(query)
+	return analyze(query, func(string) bool { return true })
+}
+
+// AnalyzeDashboard is like Analyze, for a query from a dashboard. numbers holds
+// the names of the dashboard's variables that contain numbers. In `a / $x`, any
+// other variable could hold a metric, so it counts as using every metric.
+func AnalyzeDashboard(query string, numbers map[string]bool) ([]Selector, error) {
+	return analyze(query, func(name string) bool { return numbers[name] })
+}
+
+func analyze(query string, isNumber func(name string) bool) ([]Selector, error) {
+	expr, err := parse(query, isNumber)
 	if err != nil {
 		return nil, err
 	}
