@@ -1,6 +1,6 @@
 module github.com/djordjelakicevic/seriesprune
 
-go 1.27.4
+go 1.27.5
 
 require (
 	github.com/prometheus/prometheus v0.317.0
