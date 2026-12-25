@@ -3,8 +3,10 @@
 package main
 
 import (
+	"context"
 	"fmt"
 	"os"
+	"os/signal"
 )
 
 // Set at build time by the release build, with
@@ -28,9 +30,20 @@ func (i info) String() string {
 }
 
 func main() {
+	os.Exit(run())
+}
+
+// run returns the exit code. It is separate from main because os.Exit would
+// skip the deferred call.
+func run() int {
+	// Ctrl+C cancels ctx, which stops running requests.
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt)
+	defer stop()
+
 	cmd := rootCommand(info{version: version, commit: commit, date: date})
-	if err := cmd.Execute(); err != nil {
+	if err := cmd.ExecuteContext(ctx); err != nil {
 		fmt.Fprintln(os.Stderr, "Error:", err)
-		os.Exit(1)
+		return 1
 	}
+	return 0
 }

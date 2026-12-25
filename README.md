@@ -1,6 +1,6 @@
 # seriesprune
 
-> Working name. Pre-alpha: only single PromQL queries can be analyzed so far.
+> Working name. Pre-alpha: it shows what is used. Recommendations and generated config are not built yet.
 
 A **read-only** analyzer for self-hosted Grafana Mimir and Prometheus. It works
 out which metrics and labels nobody uses (from Grafana dashboards, ruler rules,
@@ -12,15 +12,29 @@ It never writes to Grafana, Mimir or Loki.
 
 ## Try it
 
+See what a single query uses:
+
 ```sh
 make build
 ./bin/seriesprune analyze --query 'sum by (job) (rate(http_requests_total{code="500"}[5m]))'
 ```
 
 ```
-METRIC               LABELS USED
-http_requests_total  code, job
+METRIC               USED BY  LABELS USED
+http_requests_total  1 query  code, job
 ```
+
+See what your Grafana dashboards and Mimir rules use:
+
+```sh
+export GRAFANA_TOKEN=...   # service account token with the Viewer role
+./bin/seriesprune analyze \
+  --grafana-url https://grafana.example.com \
+  --mimir-url https://mimir.example.com/prometheus --tenant my-tenant
+```
+
+Add `--sources` to list the dashboards and rules behind each metric. The token
+must be able to see every dashboard: Grafana silently leaves out the others.
 
 ## Quick start (development)
 
@@ -30,8 +44,9 @@ Requires Go 1.27, golangci-lint v2, Docker, kind, kubectl and helm.
 make help          # list targets
 make lint test     # what CI runs
 make build         # -> bin/seriesprune
-make testbed-up    # local kind cluster: Mimir, Loki, Grafana, OTel Operator
-make testbed-down
+sudo make testbed-up    # local kind cluster: Mimir, Loki, Grafana, OTel Operator
+make testbed-open       # reach Grafana and Mimir on localhost
+sudo make testbed-down
 ```
 
 ## Verifying a release

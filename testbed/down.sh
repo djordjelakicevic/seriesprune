@@ -3,7 +3,8 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-require kind
+require docker kind
+require_docker
 if cluster_exists; then
   log "deleting kind cluster $CLUSTER"
   kind delete cluster --name "$CLUSTER" --kubeconfig "$KUBECONFIG"

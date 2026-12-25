@@ -6,13 +6,10 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 require kubectl curl python3
-cluster_exists || die "testbed is not running (make testbed-up)"
+require_running
 
 PORT=18080
-kubectl -n mimir port-forward svc/mimir "$PORT:8080" >/dev/null 2>&1 &
-PF=$!
-trap 'kill $PF 2>/dev/null || true' EXIT
-for _ in $(seq 20); do curl -sf "http://localhost:$PORT/ready" >/dev/null && break; sleep 1; done
+forward mimir mimir "$PORT" 8080
 
 query() {
   curl -sS --fail -H "X-Scope-OrgID: $TENANT" \
