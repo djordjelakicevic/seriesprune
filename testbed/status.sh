@@ -3,8 +3,8 @@
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
-require kind kubectl
-cluster_exists || die "testbed is not running (make testbed-up)"
+require kubectl
+require_running
 
 kubectl get pods -A -o wide | grep -Ev '^(kube-system|local-path-storage) ' || true
 
@@ -19,5 +19,6 @@ Mimir     kubectl -n mimir port-forward svc/mimir 8080:8080          -> http://l
 Loki      kubectl -n loki port-forward svc/loki 3100:3100            -> http://localhost:3100  (header X-Scope-OrgID: $TENANT)
 TA        kubectl -n otel port-forward svc/agent-targetallocator 8081:80 -> http://localhost:8081/jobs
 
-End-to-end check: make testbed-smoke
+Open Grafana and Mimir at once: make testbed-open
+End-to-end check:               make testbed-smoke
 EOF

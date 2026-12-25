@@ -4,7 +4,14 @@ set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 
 require docker kind kubectl helm envsubst
-docker info >/dev/null 2>&1 || die "docker is not running"
+require_docker
+
+# A new testbed downloads about 5 GB of images.
+docker_dir="$(docker info --format '{{.DockerRootDir}}')"
+free_gb=$(($(df --output=avail -k "$docker_dir" | tail -1) / 1024 / 1024))
+if ! cluster_exists && ((free_gb < 6)); then
+  die "only $free_gb GB free on the drive with $docker_dir; the testbed needs 6 GB"
+fi
 
 # 1. Cluster -------------------------------------------------------------------
 if cluster_exists; then
@@ -15,6 +22,7 @@ else
   kind create cluster --name "$CLUSTER" --image "$KIND_NODE_IMAGE" \
     --config "$TESTBED_DIR/kind.yaml" --kubeconfig "$KUBECONFIG" --wait 120s
 fi
+share_state
 kubectl apply -f "$TESTBED_DIR/manifests/namespaces.yaml"
 
 # 2. CRDs the Target Allocator reads (ServiceMonitor, PodMonitor, ...) ---------
@@ -26,6 +34,10 @@ helm_install opentelemetry-operator opentelemetry-operator-system "$CHART_OTEL_O
 # 4. Backends -------------------------------------------------------------------
 log "mimir ($MIMIR_IMAGE)"
 render "$TESTBED_DIR/manifests/mimir.yaml" | kubectl apply -f -
+# Kubernetes does not replace a pod that never became ready, so remove a broken one.
+if [[ "$(kubectl -n mimir get pod mimir-0 -o jsonpath='{.status.containerStatuses[0].ready}' 2>/dev/null)" == false ]]; then
+  kubectl -n mimir delete pod mimir-0
+fi
 kubectl -n mimir rollout status statefulset/mimir --timeout=5m
 
 helm_install loki loki "$CHART_LOKI" loki.yaml
@@ -41,6 +53,8 @@ for obj in deployment/gateway-collector deployment/agent-targetallocator daemons
   for _ in $(seq 60); do kubectl -n otel get "$obj" >/dev/null 2>&1 && break; sleep 2; done
   kubectl -n otel rollout status "$obj" --timeout=5m
 done
+
+"$TESTBED_DIR/load.sh"
 
 log "testbed is up"
 "$TESTBED_DIR/status.sh"

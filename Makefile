@@ -13,7 +13,7 @@ BIN := bin/seriesprune
 PKG := ./...
 
 .DEFAULT_GOAL := help
-.PHONY: help build test lint fmt tidy licenses vuln release-check clean testbed-up testbed-down testbed-status testbed-smoke
+.PHONY: help build test lint fmt tidy licenses vuln release-check clean testbed-up testbed-down testbed-status testbed-smoke testbed-open testbed-load
 
 help: ## Show this help
 	@awk 'BEGIN{FS=":.*## "} /^[a-zA-Z_-]+:.*## /{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -55,6 +55,12 @@ testbed-down: ## Delete the kind testbed
 
 testbed-status: ## Show testbed pods and how to reach the UIs
 	./testbed/status.sh
+
+testbed-open: ## Make Grafana and Mimir reachable on localhost until Ctrl+C
+	./testbed/open.sh
+
+testbed-load: ## Reload the example dashboards and rules, and renew the Grafana token
+	./testbed/load.sh
 
 testbed-smoke: ## End-to-end check: scraped series reach Mimir
 	./testbed/smoke.sh

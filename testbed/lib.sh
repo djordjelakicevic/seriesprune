@@ -12,6 +12,7 @@ source "$TESTBED_DIR/versions.env"
 # so they cannot accidentally act on any other cluster you have configured.
 mkdir -p "$STATE_DIR"
 export KUBECONFIG="$STATE_DIR/kubeconfig"
+GRAFANA_TOKEN_FILE="$STATE_DIR/grafana-token"
 
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31mERROR:\033[0m %s\n' "$*" >&2; exit 1; }
@@ -22,7 +23,25 @@ require() {
   ((${#missing[@]} == 0)) || die "missing tools: ${missing[*]}"
 }
 
+# Needs access to Docker, unlike require_running.
 cluster_exists() { kind get clusters 2>/dev/null | grep -qx "$CLUSTER"; }
+
+# Works without Docker access: asks the cluster itself.
+require_running() {
+  [[ -r $KUBECONFIG ]] && kubectl get --raw=/readyz --request-timeout=5s >/dev/null 2>&1 ||
+    die "testbed is not running (sudo make testbed-up)"
+}
+
+# Only root and the docker group may use Docker.
+require_docker() {
+  docker info >/dev/null 2>&1 || die "cannot use Docker: is it running? You may need sudo"
+}
+
+# When run with sudo, give the state files back to the user who called it, so
+# looking at the testbed later does not need sudo.
+share_state() {
+  if ((EUID == 0)) && [[ -n ${SUDO_UID:-} ]]; then chown -R "$SUDO_UID:$SUDO_GID" "$STATE_DIR"; fi
+}
 
 # helm_install <release> <namespace> <"chart|repo|version"> [values-file]
 # Idempotent: install or upgrade, wait for resources to be ready.
@@ -37,8 +56,24 @@ helm_install() {
   helm "${args[@]}"
 }
 
-# render <file>: substitute ${VAR} placeholders from versions.env, nothing else.
+# forward <namespace> <service> <local port> <service port>: reach a service on
+# localhost until the calling script ends.
+FORWARDS=()
+trap '((${#FORWARDS[@]} == 0)) || kill "${FORWARDS[@]}" 2>/dev/null || true' EXIT
+forward() {
+  kubectl -n "$1" port-forward "svc/$2" "$3:$4" >/dev/null 2>&1 &
+  FORWARDS+=($!)
+  for _ in $(seq 50); do
+    (exec 3<>"/dev/tcp/127.0.0.1/$3") 2>/dev/null && return
+    sleep 0.2
+  done
+  die "cannot reach $1/$2 on port $3"
+}
+
+# render <file>: substitute the listed ${VAR} placeholders, nothing else.
+# CONFIG_HASH is a checksum of the file itself.
 render() {
   MIMIR_IMAGE=$MIMIR_IMAGE OTEL_COLLECTOR_IMAGE=$OTEL_COLLECTOR_IMAGE TENANT=$TENANT \
-    envsubst '${MIMIR_IMAGE} ${OTEL_COLLECTOR_IMAGE} ${TENANT}' <"$1"
+    CONFIG_HASH="$(sha256sum "$1" | cut -c1-16)" \
+    envsubst '${MIMIR_IMAGE} ${OTEL_COLLECTOR_IMAGE} ${TENANT} ${CONFIG_HASH}' <"$1"
 }
