@@ -29,6 +29,10 @@ func TestRootCommand(t *testing.T) {
 		{name: "help", args: []string{"--help"}, want: "It is read-only"},
 		{name: "version", args: []string{"--version"}, want: "seriesprune version 1.2.3 (commit abc123, built 2026-01-02)\n"},
 		{name: "unknown command", args: []string{"bogus"}, wantErr: `unknown command "bogus"`},
+		{name: "analyze a query", args: []string{"analyze", "--query", `sum by (job) (rate(http_requests_total{code="500"}[5m]))`}, want: "http_requests_total  code, job\n"},
+		{name: "analyze a query showing every label", args: []string{"analyze", "--query", `up{job="api"}`}, want: "up      all (names job)\n"},
+		{name: "analyze several queries", args: []string{"analyze", "--query", "sum(a)", "--query", "sum(b)"}, want: "b       none\n"},
+		{name: "analyze an invalid query", args: []string{"analyze", "--query", "sum("}, wantErr: "query 1:"},
 		{name: "unexpected argument", args: []string{"recommend", "extra"}, wantErr: "extra"},
 	}
 	for _, tt := range tests {
