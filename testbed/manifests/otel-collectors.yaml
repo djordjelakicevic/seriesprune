@@ -55,6 +55,35 @@ subjects:
     name: agent-targetallocator
     namespace: otel
 ---
+# --- Agent RBAC: read kubelet metrics through the API server -----------------
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: agent
+  namespace: otel
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: otel-agent
+rules:
+  - apiGroups: [""]
+    resources: [nodes/proxy, nodes/metrics]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: otel-agent
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: otel-agent
+subjects:
+  - kind: ServiceAccount
+    name: agent
+    namespace: otel
+---
 # --- Gateway: receives OTLP from agents, remote-writes to Mimir --------------
 apiVersion: opentelemetry.io/v1beta1
 kind: OpenTelemetryCollector
@@ -87,6 +116,7 @@ spec:
       # Remote write keeps Prometheus metric names exactly as scraped, which
       # matters: the analyzer matches dashboard PromQL against these names.
       prometheusremotewrite:
+        add_metric_suffixes: false
         endpoint: http://mimir.mimir.svc:8080/api/v1/push
         headers:
           X-Scope-OrgID: ${TENANT}
@@ -114,6 +144,7 @@ spec:
       memory: 128Mi
     limits:
       memory: 512Mi
+  serviceAccount: agent
   targetAllocator:
     enabled: true
     serviceAccount: agent-targetallocator
@@ -128,7 +159,50 @@ spec:
     receivers:
       prometheus:
         config:
-          scrape_configs: [] # filled in at runtime by the Target Allocator
+          # The kubelet runs on every node but is not a pod, so ServiceMonitors
+          # can't find it. It is read through the Kubernetes API server, whose
+          # certificate can be verified. The Target Allocator adds the rest.
+          scrape_configs:
+            - job_name: kubelet
+              scrape_interval: 30s
+              scheme: https
+              authorization:
+                credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+              tls_config:
+                ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+              kubernetes_sd_configs: &nodes
+                - role: node
+              relabel_configs:
+                - target_label: __address__
+                  replacement: kubernetes.default.svc:443
+                - source_labels: [__meta_kubernetes_node_name]
+                  target_label: __metrics_path__
+                  replacement: /api/v1/nodes/$$1/proxy/metrics
+                - source_labels: [__meta_kubernetes_node_name]
+                  target_label: node
+                - target_label: metrics_path
+                  replacement: /metrics
+            - job_name: cadvisor
+              scrape_interval: 30s
+              scheme: https
+              authorization:
+                credentials_file: /var/run/secrets/kubernetes.io/serviceaccount/token
+              tls_config:
+                ca_file: /var/run/secrets/kubernetes.io/serviceaccount/ca.crt
+              kubernetes_sd_configs: *nodes
+              relabel_configs:
+                - target_label: __address__
+                  replacement: kubernetes.default.svc:443
+                - source_labels: [__meta_kubernetes_node_name]
+                  target_label: __metrics_path__
+                  replacement: /api/v1/nodes/$$1/proxy/metrics/cadvisor
+                - source_labels: [__meta_kubernetes_node_name]
+                  target_label: node
+                # The dashboards expect one job, kubelet, with different paths.
+                - target_label: job
+                  replacement: kubelet
+                - target_label: metrics_path
+                  replacement: /metrics/cadvisor
     processors:
       memory_limiter:
         check_interval: 1s

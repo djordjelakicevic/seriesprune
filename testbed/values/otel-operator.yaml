@@ -12,3 +12,6 @@ admissionWebhooks:
     enabled: false
   autoGenerateCert:
     enabled: true
+    # Keep the certificate on later runs. A new one needs a while to be picked up,
+    # and until then the operator refuses changes.
+    recreate: false
