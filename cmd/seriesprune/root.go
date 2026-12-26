@@ -1,14 +1,6 @@
 package main
 
-import (
-	"errors"
-	"fmt"
-
-	"github.com/spf13/cobra"
-)
-
-// errNotImplemented marks commands that exist but do nothing yet.
-var errNotImplemented = errors.New("not implemented yet")
+import "github.com/spf13/cobra"
 
 // rootCommand builds the whole command tree. It returns a new tree on every
 // call, so tests never share state.
@@ -30,19 +22,7 @@ It is read-only: it never writes to Grafana, Mimir, Prometheus or Loki.`,
 	root.AddCommand(
 		analyzeCommand(),
 		recommendCommand(),
-		notImplemented("generate", "Generate config that applies the recommendations"),
+		generateCommand(),
 	)
 	return root
-}
-
-// notImplemented returns a placeholder command that always fails.
-func notImplemented(name, short string) *cobra.Command {
-	return &cobra.Command{
-		Use:   name,
-		Short: short,
-		Args:  cobra.NoArgs,
-		RunE: func(*cobra.Command, []string) error {
-			return fmt.Errorf("%s: %w", name, errNotImplemented)
-		},
-	}
 }
