@@ -1,4 +1,4 @@
-// Package grafana reads dashboards from the Grafana HTTP API. A service account
+// Package grafana reads dashboards and alert rules from the Grafana HTTP API. A service account
 // with the Viewer role is enough.
 package grafana
 

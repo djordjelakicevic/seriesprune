@@ -28,11 +28,7 @@ type Client struct {
 // New returns a client for Mimir's Prometheus API, for example
 // http://mimir:8080/prometheus. tenant may be empty if Mimir has no tenants.
 func New(baseURL, token, tenant string) (*Client, error) {
-	header := httpapi.Bearer(token)
-	if tenant != "" {
-		header.Set("X-Scope-OrgID", tenant)
-	}
-	api, err := httpapi.New(baseURL, header)
+	api, err := httpapi.New(baseURL, httpapi.Header(token, tenant))
 	if err != nil {
 		return nil, err
 	}

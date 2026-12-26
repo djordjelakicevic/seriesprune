@@ -24,17 +24,22 @@ METRIC               USED BY  LABELS USED
 http_requests_total  1 query  code, job
 ```
 
-See what your Grafana dashboards and Mimir rules use:
+See what your dashboards, alerts, rules and logged queries use, and how many
+series each metric has:
 
 ```sh
 export GRAFANA_TOKEN=...   # service account token with the Viewer role
 ./bin/seriesprune analyze \
   --grafana-url https://grafana.example.com \
-  --mimir-url https://mimir.example.com/prometheus --tenant my-tenant
+  --mimir-url https://mimir.example.com/prometheus --tenant my-tenant \
+  --loki-url https://loki.example.com --loki-selector '{namespace="mimir"}'
 ```
 
 Add `--sources` to list the dashboards and rules behind each metric. The token
 must be able to see every dashboard: Grafana silently leaves out the others.
+
+Mimir logs every query it runs. If those logs are in Loki, the `--loki-...`
+options find metrics that people query by hand. All sources are optional.
 
 ## Quick start (development)
 
