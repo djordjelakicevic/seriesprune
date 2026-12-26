@@ -185,6 +185,31 @@ func TestSelectorMatches(t *testing.T) {
 	}
 }
 
+func TestSelectorUnnamed(t *testing.T) {
+	tests := []struct {
+		query string
+		want  bool
+	}{
+		{`up`, false},
+		{`{__name__=~"node_.+"}`, false},
+		{`{__name__=~".*_total"}`, false},
+		{`node_${kind}_total`, false},
+		{`{__name__=~".+"}`, true},
+		{`{__name__!="up",job="a"}`, true},
+		{`{job="a"}`, true},
+		{`${metric}{job="a"}`, true},
+	}
+	for _, tt := range tests {
+		selectors, err := Analyze(tt.query)
+		if err != nil || len(selectors) != 1 {
+			t.Fatalf("Analyze(%q) = %v, %v; want one selector", tt.query, selectors, err)
+		}
+		if got := selectors[0].Unnamed(); got != tt.want {
+			t.Errorf("%q: Unnamed() = %v, want %v", tt.query, got, tt.want)
+		}
+	}
+}
+
 // TestKubePrometheus analyzes every query of a real set of dashboards and
 // rules, and compares the result with a reviewed copy (see testdata/README.md).
 func TestKubePrometheus(t *testing.T) {

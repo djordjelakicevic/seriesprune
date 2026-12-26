@@ -31,28 +31,59 @@ type Source struct {
 // Metric is the combined use of one metric, or of one name pattern.
 type Metric struct {
 	Name      string   // a metric name, or a pattern such as {__name__=~"node_.*"}
+	Pattern   bool     // Name is a pattern
+	Unnamed   bool     // Name is a pattern that fits practically every metric
 	Labels    []string // labels that are named somewhere, sorted
 	AllLabels bool     // some query needs every label
 	Sources   []Source // sorted, without duplicates
-	Logged    Logged   // use found in the query log
+
+	// What the query log says. Runs counts queries that are in a dashboard,
+	// rule or alert; Others counts the rest, such as queries typed by hand.
+	Runs, Others Logged
 }
 
-// Logged says how often a metric was queried according to the query log.
+// Used reports whether anything uses the metric.
+func (m Metric) Used() bool {
+	return len(m.Sources) > 0 || m.Runs.Count > 0 || m.Others.Count > 0
+}
+
+// Logged says how often something was queried according to the query log.
 type Logged struct {
 	Count int
 	Last  time.Time
 }
 
+func (l *Logged) add(other Logged) {
+	l.Count += other.Count
+	if other.Last.After(l.Last) {
+		l.Last = other.Last
+	}
+}
+
 // Model collects use. The zero value is ready to use.
 type Model struct {
-	metrics map[string]*entry
+	entries map[string]*entry
 }
 
 type entry struct {
-	labels    map[string]bool
-	allLabels bool
-	sources   map[Source]bool
-	logged    Logged
+	selector     promql.Selector // says which metrics a pattern fits
+	labels       map[string]bool
+	allLabels    bool
+	sources      map[Source]bool
+	runs, others Logged
+}
+
+func newEntry(s promql.Selector) *entry {
+	return &entry{selector: s, labels: map[string]bool{}, sources: map[Source]bool{}}
+}
+
+// merge adds the use recorded in other.
+func (e *entry) merge(other *entry) {
+	maps.Copy(e.labels, other.labels)
+	maps.Copy(e.sources, other.sources)
+	e.allLabels = e.allLabels || other.allLabels
+	e.runs.add(other.runs)
+	e.others.add(other.others)
 }
 
 // Add records that source uses the given selectors.
@@ -62,27 +93,31 @@ func (m *Model) Add(source Source, selectors []promql.Selector) {
 	}
 }
 
-// AddLogged records that a query with the given selectors is in the query log.
-func (m *Model) AddLogged(logged Logged, selectors []promql.Selector) {
+// AddRuns records that the query log contains a query of a dashboard, rule or
+// alert, with the given selectors.
+func (m *Model) AddRuns(logged Logged, selectors []promql.Selector) {
 	for _, s := range selectors {
-		e := m.entry(s)
-		e.logged.Count += logged.Count
-		if logged.Last.After(e.logged.Last) {
-			e.logged.Last = logged.Last
-		}
+		m.entry(s).runs.add(logged)
+	}
+}
+
+// AddOthers records that the query log contains some other query.
+func (m *Model) AddOthers(logged Logged, selectors []promql.Selector) {
+	for _, s := range selectors {
+		m.entry(s).others.add(logged)
 	}
 }
 
 // entry returns the entry for the metric s selects, after adding its labels.
 func (m *Model) entry(s promql.Selector) *entry {
-	if m.metrics == nil {
-		m.metrics = map[string]*entry{}
+	if m.entries == nil {
+		m.entries = map[string]*entry{}
 	}
 	name := s.Metric + s.Pattern // only one of them is set
-	e := m.metrics[name]
+	e := m.entries[name]
 	if e == nil {
-		e = &entry{labels: map[string]bool{}, sources: map[Source]bool{}}
-		m.metrics[name] = e
+		e = newEntry(s)
+		m.entries[name] = e
 	}
 	for _, label := range s.Labels {
 		e.labels[label] = true
@@ -91,19 +126,56 @@ func (m *Model) entry(s promql.Selector) *entry {
 	return e
 }
 
-// Metrics returns everything recorded so far, sorted by name.
-func (m *Model) Metrics() []Metric {
-	metrics := make([]Metric, 0, len(m.metrics))
-	for _, name := range slices.Sorted(maps.Keys(m.metrics)) {
-		e := m.metrics[name]
+// Metrics returns the use of every metric, sorted by name. existing lists the
+// metrics that are stored, if known. Those that nothing uses are included, and
+// the use of a pattern such as {__name__=~"node_.*"} goes to the metrics it fits.
+//
+// Two kinds of patterns keep an entry of their own: those that fit none of the
+// existing metrics, and unnamed ones such as {__name__=~".+"}. If those counted
+// as use, a single one would make every metric look used.
+func (m *Model) Metrics(existing []string) []Metric {
+	result := map[string]*entry{}
+	add := func(name string, use *entry) {
+		if result[name] == nil {
+			result[name] = newEntry(use.selector)
+		}
+		result[name].merge(use)
+	}
+
+	for _, name := range existing {
+		result[name] = newEntry(promql.Selector{Metric: name})
+	}
+	for name, e := range m.entries {
+		if e.selector.Metric != "" || e.selector.Unnamed() {
+			add(name, e)
+			continue
+		}
+		fits := false
+		for _, metric := range existing {
+			if e.selector.Matches(metric) {
+				add(metric, e)
+				fits = true
+			}
+		}
+		if !fits {
+			add(name, e)
+		}
+	}
+
+	metrics := make([]Metric, 0, len(result))
+	for _, name := range slices.Sorted(maps.Keys(result)) {
+		e := result[name]
 		metrics = append(metrics, Metric{
 			Name:      name,
+			Pattern:   e.selector.Metric == "",
+			Unnamed:   e.selector.Unnamed(),
 			Labels:    slices.Sorted(maps.Keys(e.labels)),
 			AllLabels: e.allLabels,
 			Sources: slices.SortedFunc(maps.Keys(e.sources), func(a, b Source) int {
 				return strings.Compare(string(a.Kind)+a.Name, string(b.Kind)+b.Name)
 			}),
-			Logged: e.logged,
+			Runs:   e.runs,
+			Others: e.others,
 		})
 	}
 	return metrics
