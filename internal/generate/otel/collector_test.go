@@ -192,6 +192,12 @@ func TestCollectorResults(t *testing.T) {
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
+	stopped := make(chan struct{})
+	go func() {
+		_ = cmd.Wait() // it gets killed below, so there is always an error
+		cancel()       // if it stops by itself, don't wait for it any longer
+		close(stopped)
+	}()
 	var got [][]string
 	for len(got) < 5 && ctx.Err() == nil {
 		select {
@@ -201,7 +207,7 @@ func TestCollectorResults(t *testing.T) {
 		}
 	}
 	cancel()
-	_ = cmd.Wait() // it was killed, so there is always an error
+	<-stopped // from here on, nothing writes to log any more
 	if len(got) < 5 {
 		t.Fatalf("only %d scrapes arrived:\n%s", len(got), log.String())
 	}

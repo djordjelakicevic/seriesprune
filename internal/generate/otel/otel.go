@@ -18,8 +18,12 @@ import (
 	"github.com/djordjelakicevic/seriesprune/internal/recommend"
 )
 
-// MinVersion is the oldest collector that understands the config.
-const MinVersion = "0.146.0"
+// The oldest collectors that understand the config. Removing labels needs the
+// option shared_cache, which is newer than the rest.
+const (
+	minVersion       = "0.146.0"
+	minVersionLabels = "0.160.0"
+)
 
 // plan is what the config must do, with the names that the collector uses.
 type plan struct {
@@ -109,8 +113,12 @@ func (p plan) config(date string) string {
 		names = append(names, histogramsName)
 	}
 
+	version := minVersion
+	if len(p.addUp) > 0 {
+		version = minVersionLabels
+	}
 	w := &writer{}
-	w.line(0, "# Made by seriesprune from its report of %s. Needs OpenTelemetry Collector %s or newer.", oneLine(date), MinVersion)
+	w.line(0, "# Made by seriesprune from its report of %s. Needs OpenTelemetry Collector %s or newer.", oneLine(date), version)
 	w.line(0, "#")
 	w.line(0, "# Add these processors to the collector that scrapes the metrics, not to one behind it, and use them in")
 	w.line(0, "# its metrics pipeline in this order, before batch:")

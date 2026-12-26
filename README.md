@@ -101,8 +101,8 @@ setup is up to you.
 If you don't want one of the recommendations, delete its whole entry in
 `drop_metrics` or `drop_labels`. Then use **one** of these two:
 
-**OpenTelemetry Collector** (0.146 or newer): processors that drop metrics and
-remove labels.
+**OpenTelemetry Collector**: processors that drop metrics and remove labels.
+Removing labels needs version 0.160 or newer, the rest 0.146.
 
 ```sh
 ./bin/seriesprune generate report.json --for otel-collector > seriesprune.yaml

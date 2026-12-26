@@ -1,4 +1,4 @@
-# Made by seriesprune from its report of 2026-01-02. Needs OpenTelemetry Collector 0.146.0 or newer.
+# Made by seriesprune from its report of 2026-01-02. Needs OpenTelemetry Collector 0.160.0 or newer.
 #
 # Add these processors to the collector that scrapes the metrics, not to one behind it, and use them in
 # its metrics pipeline in this order, before batch:
