@@ -50,6 +50,16 @@ func (s Selector) Matches(metric string) bool {
 	return true
 }
 
+// anyName is a metric name that nobody uses. Only patterns that accept
+// practically everything match it.
+const anyName = "zqxjkv"
+
+// Unnamed reports whether the selector doesn't say which metrics it reads, as
+// in {job="api"} or {__name__=~".+"}.
+func (s Selector) Unnamed() bool {
+	return s.Metric == "" && s.Matches(anyName)
+}
+
 // Analyze returns the metrics a query reads, sorted by name, one entry per
 // metric. The query may contain Grafana variables such as $__rate_interval or
 // ${job}; see variables.go for how they are handled.
