@@ -1,0 +1,98 @@
+# Made by seriesprune from its report of 2026-01-02. Needs OpenTelemetry Collector 0.146.0 or newer.
+#
+# Add these processors to the collector that scrapes the metrics, not to one behind it, and use them in
+# its metrics pipeline in this order, before batch:
+#
+#   processors: [memory_limiter, filter/seriesprune, transform/seriesprune, filter/seriesprune-histograms, batch]
+#
+# To undo it, remove them from the pipeline again.
+processors:
+  filter/seriesprune:
+    error_mode: ignore
+    metric_conditions:
+      # Nothing uses these metrics.
+      - |-
+        ContainsValue([
+          "count_used_bucket",
+          "count_used_sum",
+          "loose_sum",
+          "unused",
+          "unused_seconds",
+          "unused_seconds_bucket",
+          "unused_seconds_count",
+          "unused_seconds_sum"
+        ], metric.name)
+      # When a series ends, the collector sends a mark instead of a value. The next processor would
+      # take it for a 0, or lose the whole sum because of it.
+      - |-
+        datapoint.flags == FLAG_NO_RECORDED_VALUE and ContainsValue([
+          "both_used",
+          "buckets_used",
+          "count_used",
+          "count_used_count",
+          "loose",
+          "own_time_total",
+          "requests_total"
+        ], metric.name)
+  transform/seriesprune:
+    error_mode: ignore
+    metric_statements:
+      # Only the count or the sum of these histograms is in use, not the buckets.
+      - conditions:
+          - metric.type == METRIC_DATA_TYPE_HISTOGRAM
+          - metric.type == METRIC_DATA_TYPE_EXPONENTIAL_HISTOGRAM
+          - metric.type == METRIC_DATA_TYPE_SUMMARY
+        statements:
+          - |-
+            extract_count_metric(false) where ContainsValue([
+              "both_used",
+              "count_used",
+              "loose"
+            ], metric.name)
+          - |-
+            extract_sum_metric(false) where ContainsValue([
+              "both_used"
+            ], metric.name)
+      # Remove labels that no query needs. Only series with the same time are added up, but some programs,
+      # such as cAdvisor, send a time of their own for each series. So all get the current time.
+      - shared_cache: true
+        conditions:
+          - |-
+            ContainsValue([
+              "buckets_used",
+              "count_used_count",
+              "own_time_total",
+              "requests_total"
+            ], metric.name)
+        statements:
+          - set(datapoint.cache["now"], UnixNano(Now())) where datapoint.cache["now"] == nil
+          - set(datapoint.time_unix_nano, datapoint.cache["now"])
+          - |-
+            delete_key(datapoint.attributes, "id") where metric.name == "buckets_used"
+          - |-
+            delete_key(datapoint.attributes, "id") where metric.name == "count_used_count"
+          - |-
+            delete_key(datapoint.attributes, "id") where metric.name == "own_time_total"
+          - |-
+            delete_key(datapoint.attributes, "id") where metric.name == "requests_total"
+      # Add up the series that are the same now.
+      - conditions:
+          - |-
+            ContainsValue([
+              "buckets_used",
+              "count_used_count",
+              "own_time_total",
+              "requests_total"
+            ], metric.name)
+        statements:
+          - aggregate_on_attributes("sum")
+  filter/seriesprune-histograms:
+    error_mode: ignore
+    metric_conditions:
+      # Their counts and sums are metrics of their own now.
+      - |-
+        ContainsValue([
+          "both_used",
+          "count_used",
+          "loose"
+        ], metric.name)
