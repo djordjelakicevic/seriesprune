@@ -2,7 +2,6 @@ package main
 
 import (
 	"bytes"
-	"errors"
 	"strings"
 	"testing"
 )
@@ -46,16 +45,6 @@ func TestRootCommand(t *testing.T) {
 			}
 			if !strings.Contains(out, tt.want) {
 				t.Errorf("run(%q) output = %q, want it to contain %q", tt.args, out, tt.want)
-			}
-		})
-	}
-}
-
-func TestNotImplementedCommands(t *testing.T) {
-	for _, name := range []string{"generate"} {
-		t.Run(name, func(t *testing.T) {
-			if _, err := runCLI(name); !errors.Is(err, errNotImplemented) {
-				t.Errorf("run(%q) error = %v, want errNotImplemented", name, err)
 			}
 		})
 	}

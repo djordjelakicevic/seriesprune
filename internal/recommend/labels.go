@@ -62,7 +62,7 @@ func (r *Report) addLabels(ctx context.Context, in Input, families []family, mim
 			}
 			switch {
 			case drop == nil:
-			case drop.Type == "counter" || drop.Type == "histogram":
+			case drop.Reason == "":
 				r.DropLabels = append(r.DropLabels, *drop)
 			default:
 				r.ReviewLabels = append(r.ReviewLabels, *drop)
@@ -225,6 +225,9 @@ func (c labelCandidate) check(ctx context.Context, mimir Mimir, target []string)
 		}
 		if left < before {
 			drop = c.result(dropped, needed, all, before, left)
+			if drop.Reason, err = c.doubt(ctx, mimir, dropped); err != nil {
+				return nil, nil, err
+			}
 		}
 	}
 	labels, after, err := c.cheapest(ctx, mimir, dropped, without(unneeded, dropped), left)
@@ -237,10 +240,50 @@ func (c labelCandidate) check(ctx context.Context, mimir Mimir, target []string)
 	return drop, aggregate, nil
 }
 
+// doubt returns why adding up the series without the given labels may be wrong,
+// or "" if there is no reason to think so.
+func (c labelCandidate) doubt(ctx context.Context, mimir Mimir, labels []string) (string, error) {
+	if c.kind != "counter" && c.kind != "histogram" {
+		return "not known to be a counter or a histogram", nil
+	}
+	// The parts of a histogram come and go together, so one of them is enough.
+	// _bucket has the most series: take another one if possible.
+	metric := c.names[0]
+	for _, name := range c.names {
+		if !strings.HasSuffix(name, "_bucket") {
+			metric = name
+		}
+	}
+	n, err := mimir.Value(ctx, fallingSums(metric, labels))
+	if err != nil {
+		return "", err
+	}
+	if n > 0 {
+		return fmt.Sprintf("sums that would have fallen without a restart in the last 6 hours: %d", n), nil
+	}
+	return "", nil
+}
+
+// fallingSums returns a query that counts the sums that would have gone wrong
+// in the last 6 hours, had the series been added up without the given labels.
+//
+// A sum goes wrong when one of its series disappears while others go on. It
+// falls, rate() takes that for a restart of the counter, and shows a peak that
+// never was. A real restart is no problem, because then all series start again:
+// the last part of the query leaves those out.
+func fallingSums(metric string, labels []string) string {
+	m, l := promapi.Selector(metric), quoteLabels(labels)
+	gone := fmt.Sprintf("count without (%s) (%s offset 1m unless %s)", l, m, m)
+	others := fmt.Sprintf("count without (%s) (%s and %s offset 1m)", l, m, m)
+	restarted := fmt.Sprintf("count without (%s) (resets(%s[3m]) > 0)", l, m)
+	return fmt.Sprintf("count(count_over_time((%s and %s unless %s)[6h:1m]))", gone, others, restarted)
+}
+
 // cheapest counts the series that are left after removing labels, in addition
-// to those already removed; before is the number without removing them. Many labels don't make a difference, because they
-// have the same value on all series of a target. Those are left out of the
-// result: removing them saves nothing.
+// to those already removed; before is the number without removing them. Many
+// labels don't make a difference, because they have the same value on all
+// series of a target. Those are left out of the result: removing them saves
+// nothing.
 func (c labelCandidate) cheapest(ctx context.Context, mimir Mimir, removed, labels []string, before int) ([]string, int, error) {
 	if len(labels) == 0 {
 		return nil, before, nil
@@ -285,21 +328,26 @@ func without(labels, remove []string) []string {
 // plainLabelRE matches label names that need no quotes in PromQL.
 var plainLabelRE = regexp.MustCompile(`^[a-zA-Z_][a-zA-Z0-9_]*$`)
 
-// count returns how many series the metrics have together, once the given
-// labels are removed.
-func count(ctx context.Context, mimir Mimir, metrics, removed []string) (int, error) {
-	quoted := make([]string, len(removed))
-	for i, label := range removed {
+// quoteLabels writes a list of labels as PromQL wants it.
+func quoteLabels(labels []string) string {
+	quoted := make([]string, len(labels))
+	for i, label := range labels {
 		quoted[i] = label
 		if !plainLabelRE.MatchString(label) {
 			quoted[i] = strconv.Quote(label)
 		}
 	}
+	return strings.Join(quoted, ", ")
+}
+
+// count returns how many series the metrics have together, once the given
+// labels are removed.
+func count(ctx context.Context, mimir Mimir, metrics, removed []string) (int, error) {
 	total := 0
 	for _, metric := range metrics {
 		query := "count(" + promapi.Selector(metric) + ")"
 		if len(removed) > 0 {
-			query = fmt.Sprintf("count(count without (%s) (%s))", strings.Join(quoted, ", "), promapi.Selector(metric))
+			query = fmt.Sprintf("count(count without (%s) (%s))", quoteLabels(removed), promapi.Selector(metric))
 		}
 		n, err := mimir.Value(ctx, query)
 		if err != nil {

@@ -1,6 +1,6 @@
 # seriesprune
 
-> Working name. Pre-alpha: it shows which metrics are used, and recommends what to drop. Generated config is not built yet.
+> Working name. Pre-alpha: it shows which metrics are used, recommends what to drop, and generates the config for it. Opening a pull request with that config is not built yet.
 
 A **read-only** analyzer for self-hosted Grafana Mimir and Prometheus. It works
 out which metrics and labels nobody uses (from Grafana dashboards, ruler rules,
@@ -73,7 +73,7 @@ and how many active series that saves:
 | Recommendation | When |
 | --- | --- |
 | Drop a metric | Nothing uses it. For a histogram this can be a part, such as the buckets. |
-| Remove a label | No query needs it, and adding up the series that differ in it changes no result. |
+| Remove a label | No query needs it, and adding up the series that differ in it changes no result. None of those sums would have fallen without a restart in the last 6 hours. |
 | Remove a recording rule | Nothing uses the metric that it makes. |
 
 The report also lists what it does *not* recommend, with the reason: labels of
@@ -89,6 +89,50 @@ can't be dropped at scrape time.
 - It reads what is there now. A metric for a yearly report, or a query that ran
   before the query log starts, is not known.
 
+## Generate config
+
+`generate` turns the report into config. It only prints it; adding it to your
+setup is up to you.
+
+```sh
+./bin/seriesprune recommend ... --format json > report.json   # options as above
+```
+
+If you don't want one of the recommendations, delete its whole entry in
+`drop_metrics` or `drop_labels`. Then use **one** of these two:
+
+**OpenTelemetry Collector**: processors that drop metrics and remove labels.
+Removing labels needs version 0.160 or newer, the rest 0.146.
+
+```sh
+./bin/seriesprune generate report.json --for otel-collector > seriesprune.yaml
+```
+
+- They belong in the collector that *scrapes* the metrics, before `batch`. Only
+  there are all series of a target together, so that they can be added up.
+- The comment at the top of the file says how to add them to the pipeline.
+
+**Prometheus Operator**: `metricRelabelings` for ServiceMonitors and
+PodMonitors, one part per job. This also works for ServiceMonitors that the
+OpenTelemetry Target Allocator reads.
+
+```sh
+./bin/seriesprune generate report.json --for servicemonitor \
+  --mimir-url https://mimir.example.com/prometheus --tenant my-tenant > relabelings.yaml
+```
+
+- They only drop metrics. Removing labels needs adding up, which relabeling
+  can't do.
+
+Good to know:
+
+- Histograms are dropped as a whole, or lose their buckets if only the count or
+  the sum is in use. An unused count or sum stays if the rest is in use.
+- Metrics whose labels are removed get the time at which they were scraped,
+  even if the program sent a time of its own.
+- When a target goes away, the last value of such a metric stays visible for up
+  to five minutes.
+
 ## Quick start (development)
 
 Requires Go 1.27, golangci-lint v2, Docker, kind, kubectl and helm.
@@ -96,6 +140,7 @@ Requires Go 1.27, golangci-lint v2, Docker, kind, kubectl and helm.
 ```sh
 make help          # list targets
 make lint test     # what CI runs
+make test-collector     # generated config in a real OpenTelemetry Collector
 make build         # -> bin/seriesprune
 sudo make testbed-up    # local kind cluster: Mimir, Loki, Grafana, OTel Operator
 make testbed-open       # reach Grafana and Mimir on localhost

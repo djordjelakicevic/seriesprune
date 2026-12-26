@@ -45,6 +45,12 @@ func TestNames(t *testing.T) {
 	if match := request.Form.Get("match[]"); match != `{job="x"}` {
 		t.Errorf("asked for %q", match)
 	}
+
+	client, request = fakeMimir(t, "api/v1/label/job/values", `{"data":["x"]}`)
+	got, err = client.LabelValues(t.Context(), "job")
+	if err != nil || !reflect.DeepEqual(got, []string{"x"}) || request.Form.Has("match[]") {
+		t.Errorf("LabelValues() = %q, %v; asked for %v", got, err, request.Form)
+	}
 }
 
 func TestTypes(t *testing.T) {

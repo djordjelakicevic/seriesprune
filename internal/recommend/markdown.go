@@ -149,8 +149,8 @@ func (w *markdown) dropLabels(drops []LabelDrop) {
 	w.line("These metrics are in use, but no query needs the labels. Series that differ only in these labels must be")
 	w.line("**added up**, which the OpenTelemetry Collector can do. A plain `labeldrop` would lose data.")
 	w.line("")
-	w.line("When one of the series that are added up disappears, for example because a container is gone, the sum falls.")
-	w.line("`rate()` takes that for a restart and can show a short peak.")
+	w.line("If one of the series that are added up disappears while the others go on, the sum falls. `rate()` takes that for a")
+	w.line("restart and shows a peak that never was. This did not happen to these metrics in the last 6 hours.")
 	w.line("")
 	w.labelTable(drops)
 }
@@ -191,10 +191,16 @@ func (w *markdown) information(r *Report) {
 	if len(r.ReviewLabels) > 0 {
 		w.line("## Labels to look at yourself")
 		w.line("")
-		w.line("Like the labels above, but these are not known to be counters or histograms. Every query found adds the")
-		w.line("series up. For other values, such as temperatures, a sum makes no sense in later queries.")
+		w.line("Every query found adds the series up, but doing that before they are stored may be wrong:")
 		w.line("")
-		w.labelTable(r.ReviewLabels)
+		w.line("- For values that are not counters, such as temperatures, a sum makes no sense in later queries.")
+		w.line("- A sum that falls without a restart makes `rate()` show a peak that never was.")
+		w.line("")
+		w.table("Metric", "Remove", "Series", "Reason")
+		for _, d := range r.ReviewLabels {
+			w.line("| %s | %s | %d → %d | %s |", code(d.Name), codes(d.Labels), d.Before, d.After, escape(d.Reason))
+		}
+		w.line("")
 	}
 	if len(r.Aggregate) > 0 {
 		w.line("## Labels that need adding up across targets")

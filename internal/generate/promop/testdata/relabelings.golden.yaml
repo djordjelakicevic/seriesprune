@@ -1,0 +1,20 @@
+# Made by seriesprune from its report of 2026-01-02.
+#
+# There is one part per job. Add it to the endpoints of the ServiceMonitor (or the podMetricsEndpoints of the
+# PodMonitor) that scrapes the job. Usually the job has the name of the Kubernetes Service. If there are
+# metricRelabelings already, add the item to that list. To undo it, remove the item again.
+---
+# Job "node-exporter": 2 metrics
+metricRelabelings:
+  - action: drop
+    sourceLabels: [__name__]
+    regex: "\
+      node_a|\
+      node_b"
+---
+# Job "odd\nname": 1 metrics
+metricRelabelings:
+  - action: drop
+    sourceLabels: [__name__]
+    regex: "\
+      a\\.b\"c\\\\d"

@@ -47,15 +47,23 @@ func (c *Client) LabelNames(ctx context.Context, metric string) ([]string, error
 	return slices.DeleteFunc(names, func(name string) bool { return name == "__name__" }), err
 }
 
+// LabelValues returns the values that a label had in the last hour.
+func (c *Client) LabelValues(ctx context.Context, label string) ([]string, error) {
+	return c.names(ctx, "api/v1/label/"+url.PathEscape(label)+"/values", "")
+}
+
 func (c *Client) names(ctx context.Context, path, selector string) ([]string, error) {
 	var response struct {
 		Data []string `json:"data"`
 	}
-	err := c.api.GetJSON(ctx, path, url.Values{
-		"match[]": {selector},
-		"start":   {strconv.FormatInt(c.now.Add(-time.Hour).Unix(), 10)},
-		"end":     {strconv.FormatInt(c.now.Unix(), 10)},
-	}, &response)
+	query := url.Values{
+		"start": {strconv.FormatInt(c.now.Add(-time.Hour).Unix(), 10)},
+		"end":   {strconv.FormatInt(c.now.Unix(), 10)},
+	}
+	if selector != "" {
+		query.Set("match[]", selector)
+	}
+	err := c.api.GetJSON(ctx, path, query, &response)
 	return response.Data, err
 }
 
@@ -117,5 +125,10 @@ func (c *Client) Value(ctx context.Context, query string) (int, error) {
 // Selector returns the PromQL selector for a metric. This form also works for
 // names with unusual characters.
 func Selector(metric string) string {
-	return "{__name__=" + strconv.Quote(metric) + "}"
+	return LabelSelector("__name__", metric)
+}
+
+// LabelSelector returns the PromQL selector for one value of a label.
+func LabelSelector(label, value string) string {
+	return "{" + label + "=" + strconv.Quote(value) + "}"
 }

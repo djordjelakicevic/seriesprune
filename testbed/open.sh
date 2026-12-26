@@ -23,7 +23,8 @@ Leave this running and, in another terminal, in the project folder:
     --loki-url http://localhost:3100 --loki-tenant $TENANT \\
     --loki-selector '{k8s_namespace_name="mimir"}'
 
-Use "recommend" instead of "analyze" for a report of what can be removed.
+Use "recommend" instead of "analyze" for a report of what can be removed. With
+"recommend ... --format json > report.json", "generate report.json" makes config of it.
 
 Ctrl+C to stop.
 MSG

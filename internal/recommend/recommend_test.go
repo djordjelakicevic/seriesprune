@@ -37,8 +37,15 @@ func (f fakeMimir) LabelNames(_ context.Context, metric string) ([]string, error
 	return names, nil
 }
 
-// Value understands count(m) and count(count without (a, b) (m)).
+// Value understands count(m) and count(count without (a, b) (m)). It says that
+// one sum of the metric unsteady_total would have fallen.
 func (f fakeMimir) Value(_ context.Context, query string) (int, error) {
+	if strings.HasPrefix(query, "count(count_over_time(") {
+		if _, err := parser.NewParser(parser.Options{}).ParseExpr(query); err != nil {
+			return 0, err
+		}
+		return strings.Count(query, `resets({__name__="unsteady_total"}`), nil
+	}
 	expr, err := parser.NewParser(parser.Options{}).ParseExpr(query)
 	if err != nil {
 		return 0, err
@@ -195,6 +202,7 @@ func example(t *testing.T) (Input, fakeMimir) {
 		"size_bytes_count":         grid(target...),
 		"size_bytes_sum":           grid(target...),
 		"temperature":              grid(append(target, "sensor=a,b")...),
+		"unsteady_total":           grid(append(target, "container=a,b")...),
 		"too_many_total":           grid(append(target, "code=a,b")...),
 		"rule:unused":              grid("job=api"),
 		"rule:only_for_unused":     grid("job=api"),
@@ -211,6 +219,7 @@ func example(t *testing.T) (Input, fakeMimir) {
 		"Latency by path":      `sum by (instance, path) (rate(latency_seconds_count[5m]))`,
 		"Size":                 `sum by (instance) (rate(size_bytes_count[5m]))`,
 		"Rooms":                `sum by (instance) (temperature)`,
+		"Containers":           `sum by (instance) (rate(unsteady_total[5m]))`,
 		"Many":                 `sum by (instance) (rate(too_many_total[5m]))`,
 		"Up":                   `up + rule:used`,
 		"All":                  `shown_with_all_its_label`,
