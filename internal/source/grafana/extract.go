@@ -20,6 +20,7 @@ type content struct {
 	queries       []Query
 	libraryPanels []string        // UIDs
 	numbers       map[string]bool // variables that contain numbers
+	labels        []string        // labels that a variable lists for all metrics together
 }
 
 // extract collects the queries in a dashboard's JSON.
@@ -117,10 +118,14 @@ func (c *content) addVariableQuery(text string, in scope) {
 	query := Query{Panel: "variable"}
 	if m := labelValuesRE.FindStringSubmatch(text); m != nil {
 		if strings.TrimSpace(m[1]) == "" {
-			return // label_values(job) does not ask for any particular metric
+			// label_values(job) does not ask for any particular metric.
+			if mayBePrometheus(in.datasource) && !slices.Contains(c.labels, m[2]) {
+				c.labels = append(c.labels, m[2])
+			}
+			return
 		}
 		// The same question in PromQL: which values does this label have?
-		query.Expr = fmt.Sprintf("count by (%s) (%s)", m[2], strings.TrimSpace(m[1]))
+		query.Expr = fmt.Sprintf("group by (%s) (%s)", m[2], strings.TrimSpace(m[1]))
 	} else if m := queryResultRE.FindStringSubmatch(text); m != nil {
 		query.Expr = strings.TrimSpace(m[1])
 	} else {

@@ -97,6 +97,15 @@ func withoutValues(err error) error {
 	return errors.New(stringRE.ReplaceAllString(err.Error(), "string"))
 }
 
+// nameRE finds everything in a query that could be a metric name.
+var nameRE = regexp.MustCompile(`[A-Za-z_:][A-Za-z0-9_:]*`)
+
+// Words returns everything in a text that could be a metric name. It is for
+// queries that can't be parsed: a metric that is mentioned in one may be in use.
+func Words(query string) []string {
+	return nameRE.FindAllString(query, -1)
+}
+
 // split cuts a query into fixed text and variables.
 func split(query string, isNumber func(name string) bool) []segment {
 	var (
@@ -178,9 +187,10 @@ func (v variable) candidates() segment {
 	case partOfName || strings.HasPrefix(v.after, "{") || strings.HasPrefix(v.after, "["):
 		return segment{placeholder} // a metric name, or part of one
 	case groupingRE.MatchString(v.after):
-		return segment{"sum"}
+		return segment{"max"} // not sum: it could be any aggregation, see EachSeries
 	case callRE.MatchString(v.after):
-		return segment{"abs", "rate", "sum"} // a function; abs keeps all labels
+		// A function. These keep all labels, and promise nothing about sums.
+		return segment{"abs", "max_over_time", "max"}
 	case operatorRE.MatchString(v.before) && v.number:
 		return segment{"1", placeholder}
 	default:

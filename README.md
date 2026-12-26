@@ -1,6 +1,6 @@
 # seriesprune
 
-> Working name. Pre-alpha: it shows which metrics are used and which are not. Recommendations and generated config are not built yet.
+> Working name. Pre-alpha: it shows which metrics are used, and recommends what to drop. Generated config is not built yet.
 
 A **read-only** analyzer for self-hosted Grafana Mimir and Prometheus. It works
 out which metrics and labels nobody uses (from Grafana dashboards, ruler rules,
@@ -54,8 +54,40 @@ All sources are optional, but "nothing" only means nothing *that was read*:
 - The Grafana token must be able to see every dashboard. Grafana silently
   leaves out the others.
 - The query log should cover at least a month.
-- Queries that don't name a metric, such as `count({__name__=~".+"})` or
-  `{job="api"}`, don't count as use. They are listed as warnings.
+- Queries that can read any metric, such as `count({__name__=~".+"})`, don't
+  count as use. They are listed as warnings. For `{job="api"}`, Mimir is asked
+  which metrics that job has.
+
+## Get recommendations
+
+`recommend` takes the same options and writes a report of what to remove, why,
+and how many active series that saves:
+
+```sh
+./bin/seriesprune recommend \
+  --grafana-url https://grafana.example.com \
+  --mimir-url https://mimir.example.com/prometheus --tenant my-tenant \
+  --loki-url https://loki.example.com --loki-selector '{namespace="mimir"}' > report.md
+```
+
+| Recommendation | When |
+| --- | --- |
+| Drop a metric | Nothing uses it. For a histogram this can be a part, such as the buckets. |
+| Remove a label | No query needs it, and adding up the series that differ in it changes no result. |
+| Remove a recording rule | Nothing uses the metric that it makes. |
+
+The report also lists what it does *not* recommend, with the reason: labels of
+gauges, labels that need adding up across targets such as pods, and metrics that
+can't be dropped at scrape time.
+
+- `--format json` writes the same for programs.
+- If a dashboard, rule or alert can read any metric, for example through a
+  variable, nothing is recommended until you have looked at it and passed its
+  title to `--ignore-unnamed`.
+- To count series, `recommend` runs `count` queries in Mimir, at most four at a
+  time.
+- It reads what is there now. A metric for a yearly report, or a query that ran
+  before the query log starts, is not known.
 
 ## Quick start (development)
 

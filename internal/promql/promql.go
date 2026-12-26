@@ -33,6 +33,18 @@ type Selector struct {
 	// A plain `up` is an example: its result shows all labels of the metric.
 	AllLabels bool
 
+	// EachSeries reports that the query looks at single series, as in max(up)
+	// or sum(up > 0). Its result changes when series are added together, even
+	// if it names none of the labels that tell them apart. It is false for
+	// sum(rate(x[5m])): the sum of sums is the same.
+	EachSeries bool
+
+	// Lookups are only set if Unnamed. They are selectors such as {job="api"}
+	// that Mimir can turn into metric names. An empty one stands for a part of
+	// the query that can read any metric. They contain label values, which must
+	// not be printed.
+	Lookups []string
+
 	// names holds the matchers on the metric name behind Pattern.
 	names []*labels.Matcher
 }
@@ -84,7 +96,7 @@ func analyze(query string, isNumber func(name string) bool) ([]Selector, error) 
 	}
 	var c collector
 	// A query's result is shown to someone, with whatever labels it has left.
-	if err := c.walk(expr, need{all: true}); err != nil {
+	if err := c.walk(expr, need{all: true, each: true}); err != nil {
 		return nil, err
 	}
 	return c.result(), nil
@@ -93,17 +105,18 @@ func analyze(query string, isNumber func(name string) bool) ([]Selector, error) 
 // need is the set of labels the surrounding query needs from an expression.
 type need struct {
 	all   bool // every label, in addition to names
+	each  bool // every single series: adding some of them up changes the result
 	names []string
 }
 
 // with returns a copy of n that also needs the given labels.
 func (n need) with(names ...string) need {
-	return need{all: n.all, names: append(slices.Clone(n.names), names...)}
+	return need{all: n.all, each: n.each, names: append(slices.Clone(n.names), names...)}
 }
 
 // except returns a copy of n that no longer names the given labels.
 func (n need) except(names []string) need {
-	return need{all: n.all, names: slices.DeleteFunc(slices.Clone(n.names), func(l string) bool {
+	return need{all: n.all, each: n.each, names: slices.DeleteFunc(slices.Clone(n.names), func(l string) bool {
 		return slices.Contains(names, l)
 	})}
 }
@@ -159,6 +172,9 @@ func (c *collector) walkAggregate(e *parser.AggregateExpr, n need) error {
 		// Groups are formed by every label except the listed ones.
 		inner = need{all: true, names: n.names}.with(e.Grouping...)
 	}
+	// Only a sum stays the same when some of its series are already added up.
+	// A maximum, an average or a count does not. (group is always 1.)
+	inner.each = e.Op != parser.SUM && e.Op != parser.GROUP
 	if e.Param != nil { // the 5 in topk(5, ...)
 		if err := c.walk(e.Param, need{}); err != nil {
 			return err
@@ -171,6 +187,18 @@ func (c *collector) walkBinary(e *parser.BinaryExpr, n need) error {
 	left, right := n, n
 	if m := e.VectorMatching; m != nil { // both sides are vectors, so this is a join
 		left, right = joinNeeds(e.Op, m, n)
+		// a * on (pod) b multiplies all series of a for one pod by the same
+		// number, so they may as well be added up first. With group_right it is
+		// b that can have several series per pod.
+		oneToMany := m.Card == parser.CardOneToMany
+		left.each = n.each || oneToMany || e.Op != parser.MUL && e.Op != parser.DIV
+		right.each = n.each || !oneToMany || e.Op != parser.MUL
+	} else if e.Op != parser.MUL && e.Op != parser.DIV {
+		// With a number, only x * 2 and x / 2 give the same total whether they
+		// are applied before or after adding up. x > 2 and x + 2 don't.
+		left.each, right.each = true, true
+	} else if e.Op == parser.DIV {
+		right.each = true // 2 / x
 	}
 	if err := c.walk(e.LHS, left); err != nil {
 		return err
@@ -207,28 +235,52 @@ func joinNeeds(op parser.ItemType, m *parser.VectorMatching, n need) (left, righ
 	}
 }
 
+// additive are the functions f for which f(a) + f(b) = f(a + b), so it doesn't
+// matter whether series are added up before or after. Those that only change
+// labels or the order count too.
+var additive = map[string]bool{
+	"rate": true, "increase": true, "irate": true, "sum_over_time": true,
+	"label_replace": true, "label_join": true,
+	"sort": true, "sort_desc": true, "sort_by_label": true, "sort_by_label_desc": true,
+}
+
 func (c *collector) walkCall(e *parser.Call, n need) error {
 	inner := n
+	inner.each = n.each || !additive[e.Func.Name]
 	switch e.Func.Name {
-	case "absent", "absent_over_time", "scalar":
-		inner = need{} // the result does not carry the labels of the input
+	case "absent", "absent_over_time":
+		inner = need{} // only asks whether there is anything at all
+	case "scalar":
+		inner = need{each: true} // the result does not carry the labels of the input
 	case "histogram_quantile", "histogram_quantiles", "histogram_fraction":
-		inner = n.with("le")
+		inner = inner.with("le")
 	case "label_replace": // (vector, dst, replacement, src, regex)
-		inner = n.withStrings(e.Args[3:4])
+		inner = inner.withStrings(e.Args[3:4])
 	case "label_join": // (vector, dst, separator, src...)
-		inner = n.withStrings(e.Args[3:])
+		inner = inner.withStrings(e.Args[3:])
 	case "sort_by_label", "sort_by_label_desc": // (vector, label...)
-		inner = n.withStrings(e.Args[1:])
+		inner = inner.withStrings(e.Args[1:])
 	case "info": // joins on identifying labels chosen by the engine
-		inner = need{all: true, names: n.names}
+		inner = need{all: true, each: true, names: n.names}
 	}
-	for _, arg := range e.Args {
+	args := e.Args
+	if e.Func.Name == "info" && (len(args) < 2 || !namesMetric(args[1])) {
+		// Without a metric name, info reads target_info.
+		c.selectors = append(c.selectors, Selector{Metric: "target_info", AllLabels: true, EachSeries: true})
+		args = args[:1]
+	}
+	for _, arg := range args {
 		if err := c.walk(arg, inner); err != nil {
 			return err
 		}
 	}
 	return nil
+}
+
+// namesMetric reports whether e is a selector with a condition on the metric name.
+func namesMetric(e parser.Expr) bool {
+	v, ok := e.(*parser.VectorSelector)
+	return ok && slices.ContainsFunc(v.LabelMatchers, func(m *labels.Matcher) bool { return m.Name == metricName })
 }
 
 // withStrings is like with, for labels passed as string arguments.
@@ -245,7 +297,7 @@ func (n need) withStrings(args parser.Expressions) need {
 
 // add records a metric selector, for example up{job="api"}.
 func (c *collector) add(v *parser.VectorSelector, n need) {
-	s := Selector{AllLabels: n.all}
+	s := Selector{AllLabels: n.all, EachSeries: n.each}
 	addLabel := func(name string) {
 		switch {
 		case name == metricName:
@@ -271,6 +323,9 @@ func (c *collector) add(v *parser.VectorSelector, n need) {
 	if len(metrics) == 0 {
 		s.names = namePatterns(v.LabelMatchers)
 		s.Pattern = describe(s.names)
+		if s.Unnamed() {
+			s.Lookups = []string{lookup(v.LabelMatchers)}
+		}
 		c.selectors = append(c.selectors, s)
 	}
 }
@@ -328,6 +383,26 @@ func namePatterns(matchers []*labels.Matcher) []*labels.Matcher {
 	return out
 }
 
+// lookup returns a selector that finds at least the metrics that the matchers
+// fit, or "" if they fit any metric. Conditions with Grafana variables are left
+// out, because their value isn't known.
+func lookup(matchers []*labels.Matcher) string {
+	var parts []string
+	limited := false
+	for _, m := range matchers {
+		if strings.Contains(m.Name, placeholder) || strings.Contains(m.Value, placeholder) {
+			continue
+		}
+		parts = append(parts, m.String())
+		// {job!="a"} also fits everything without a job.
+		limited = limited || m.Name != metricName && !m.Matches("")
+	}
+	if !limited {
+		return ""
+	}
+	return "{" + strings.Join(parts, ",") + "}"
+}
+
 func describe(names []*labels.Matcher) string {
 	if len(names) == 0 {
 		return `{__name__=~".*"}`
@@ -347,6 +422,8 @@ func (c *collector) result() []Selector {
 		key := s.Metric + s.Pattern
 		if prev, ok := merged[key]; ok {
 			s.AllLabels = s.AllLabels || prev.AllLabels
+			s.EachSeries = s.EachSeries || prev.EachSeries
+			s.Lookups = slices.Concat(prev.Lookups, s.Lookups)
 			s.Labels = slices.Concat(prev.Labels, s.Labels)
 		}
 		merged[key] = s

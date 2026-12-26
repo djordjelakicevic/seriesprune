@@ -27,6 +27,10 @@ type Dashboard struct {
 
 	// Numbers holds the names of variables known to contain numbers.
 	Numbers map[string]bool
+
+	// Labels are labels whose values a variable lists for all metrics
+	// together, as in label_values(job).
+	Labels []string
 }
 
 // Client reads from one Grafana organization.
@@ -119,7 +123,7 @@ func (c *Client) dashboard(ctx context.Context, uid string, library *libraryPane
 		}
 		content.queries = append(content.queries, extract(panel).queries...)
 	}
-	return Dashboard{Queries: content.queries, Numbers: content.numbers}, nil
+	return Dashboard{Queries: content.queries, Numbers: content.numbers, Labels: content.labels}, nil
 }
 
 // libraryPanels fetches panels that are shared between dashboards. Grafana

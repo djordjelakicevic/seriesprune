@@ -31,9 +31,9 @@ func TestMetrics(t *testing.T) {
 	m.AddOthers(Logged{Count: 4, Last: day.AddDate(0, 0, -1)}, analyze(t, `sum(up)`))
 	m.AddOthers(Logged{Count: 1, Last: day}, analyze(t, `count({__name__=~".+"})`))
 
-	up := Metric{Name: "up", Labels: []string{"env", "job", "zone"}, AllLabels: true, Sources: []Source{a, b},
+	up := Metric{Name: "up", Labels: []string{"env", "job", "zone"}, AllLabels: true, EachSeries: true, Sources: []Source{a, b},
 		Runs: Logged{Count: 2, Last: day}, Others: Logged{Count: 7, Last: day}}
-	everything := Metric{Name: `{__name__=~".+"}`, Pattern: true, Unnamed: true, Others: Logged{Count: 1, Last: day}}
+	everything := Metric{Name: `{__name__=~".+"}`, Pattern: true, Unnamed: true, EachSeries: true, Others: Logged{Count: 1, Last: day}}
 	node := func(name string, pattern bool) Metric {
 		return Metric{Name: name, Pattern: pattern, Labels: []string{"mode"}, Sources: []Source{a}}
 	}

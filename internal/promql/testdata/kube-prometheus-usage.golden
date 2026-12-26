@@ -111,7 +111,7 @@ sum by (namespace) (
     )
 )
 => container_network_receive_bytes_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
+=> kube_pod_info: cluster, host_network, namespace, pod, !
 
 # dashboard cluster-total
 sum by (namespace) (
@@ -123,7 +123,7 @@ sum by (namespace) (
     )
 )
 => container_network_transmit_bytes_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
+=> kube_pod_info: cluster, host_network, namespace, pod, !
 
 # dashboard cluster-total
 avg by (namespace) (
@@ -134,8 +134,8 @@ avg by (namespace) (
       max by (cluster,namespace,pod) (kube_pod_info{host_network="false",cluster="$cluster"})
     )
 )
-=> container_network_receive_bytes_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
+=> container_network_receive_bytes_total: cluster, namespace, pod, !
+=> kube_pod_info: cluster, host_network, namespace, pod, !
 
 # dashboard cluster-total
 avg by (namespace) (
@@ -146,8 +146,8 @@ avg by (namespace) (
       max by (cluster,namespace,pod) (kube_pod_info{host_network="false",cluster="$cluster"})
     )
 )
-=> container_network_transmit_bytes_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
+=> container_network_transmit_bytes_total: cluster, namespace, pod, !
+=> kube_pod_info: cluster, host_network, namespace, pod, !
 
 # dashboard cluster-total
 sum by (namespace) (
@@ -159,7 +159,7 @@ sum by (namespace) (
     )
 )
 => container_network_receive_packets_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
+=> kube_pod_info: cluster, host_network, namespace, pod, !
 
 # dashboard cluster-total
 sum by (namespace) (
@@ -171,7 +171,7 @@ sum by (namespace) (
     )
 )
 => container_network_transmit_packets_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
+=> kube_pod_info: cluster, host_network, namespace, pod, !
 
 # dashboard cluster-total
 sum by (namespace) (
@@ -183,7 +183,7 @@ sum by (namespace) (
     )
 )
 => container_network_receive_packets_dropped_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
+=> kube_pod_info: cluster, host_network, namespace, pod, !
 
 # dashboard cluster-total
 sum by (namespace) (
@@ -195,7 +195,7 @@ sum by (namespace) (
     )
 )
 => container_network_transmit_packets_dropped_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
+=> kube_pod_info: cluster, host_network, namespace, pod, !
 
 # dashboard cluster-total
 sum by (instance) (
@@ -323,7 +323,7 @@ sum(namespace_memory:kube_pod_container_resource_limits:sum{cluster="$cluster"})
 
 # dashboard k8s-resources-cluster
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m{cluster="$cluster"})) by (namespace)
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-cluster
 sum(kube_pod_owner{job="kube-state-metrics", cluster="$cluster"}) by (namespace)
@@ -331,7 +331,7 @@ sum(kube_pod_owner{job="kube-state-metrics", cluster="$cluster"}) by (namespace)
 
 # dashboard k8s-resources-cluster
 count(avg(namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster"}) by (workload, namespace)) by (namespace)
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, workload
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, workload, !
 
 # dashboard k8s-resources-cluster
 sum(namespace_cpu:kube_pod_container_resource_requests:sum{cluster="$cluster"}) by (namespace)
@@ -340,7 +340,7 @@ sum(namespace_cpu:kube_pod_container_resource_requests:sum{cluster="$cluster"}) 
 # dashboard k8s-resources-cluster
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m{cluster="$cluster"})) by (namespace) / sum(namespace_cpu:kube_pod_container_resource_requests:sum{cluster="$cluster"}) by (namespace)
 => namespace_cpu:kube_pod_container_resource_requests:sum: cluster, namespace
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-cluster
 sum(namespace_cpu:kube_pod_container_resource_limits:sum{cluster="$cluster"}) by (namespace)
@@ -349,11 +349,11 @@ sum(namespace_cpu:kube_pod_container_resource_limits:sum{cluster="$cluster"}) by
 # dashboard k8s-resources-cluster
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m{cluster="$cluster"})) by (namespace) / sum(namespace_cpu:kube_pod_container_resource_limits:sum{cluster="$cluster"}) by (namespace)
 => namespace_cpu:kube_pod_container_resource_limits:sum: cluster, namespace
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-cluster
 sum(max by (cluster, namespace, pod, container)(container_memory_rss{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", container!=""})) by (namespace)
-=> container_memory_rss: cluster, container, job, metrics_path, namespace, pod
+=> container_memory_rss: cluster, container, job, metrics_path, namespace, pod, !
 
 # dashboard k8s-resources-cluster
 sum(namespace_memory:kube_pod_container_resource_requests:sum{cluster="$cluster"}) by (namespace)
@@ -361,7 +361,7 @@ sum(namespace_memory:kube_pod_container_resource_requests:sum{cluster="$cluster"
 
 # dashboard k8s-resources-cluster
 sum(max by (cluster, namespace, pod, container)(container_memory_rss{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", container!=""})) by (namespace) / sum(namespace_memory:kube_pod_container_resource_requests:sum{cluster="$cluster"}) by (namespace)
-=> container_memory_rss: cluster, container, job, metrics_path, namespace, pod
+=> container_memory_rss: cluster, container, job, metrics_path, namespace, pod, !
 => namespace_memory:kube_pod_container_resource_requests:sum: cluster, namespace
 
 # dashboard k8s-resources-cluster
@@ -370,7 +370,7 @@ sum(namespace_memory:kube_pod_container_resource_limits:sum{cluster="$cluster"})
 
 # dashboard k8s-resources-cluster
 sum(max by (cluster, namespace, pod, container)(container_memory_rss{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", container!=""})) by (namespace) / sum(namespace_memory:kube_pod_container_resource_limits:sum{cluster="$cluster"}) by (namespace)
-=> container_memory_rss: cluster, container, job, metrics_path, namespace, pod
+=> container_memory_rss: cluster, container, job, metrics_path, namespace, pod, !
 => namespace_memory:kube_pod_container_resource_limits:sum: cluster, namespace
 
 # dashboard k8s-resources-cluster
@@ -399,11 +399,11 @@ sum(rate(container_network_transmit_packets_dropped_total{job="kubelet", metrics
 
 # dashboard k8s-resources-cluster
 avg((8 * rate(container_network_receive_bytes_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace=~".+"}[$__rate_interval]))) by (namespace)
-=> container_network_receive_bytes_total: cluster, job, metrics_path, namespace
+=> container_network_receive_bytes_total: cluster, job, metrics_path, namespace, !
 
 # dashboard k8s-resources-cluster
 avg((8 * rate(container_network_transmit_bytes_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace=~".+"}[$__rate_interval]))) by (namespace)
-=> container_network_transmit_bytes_total: cluster, job, metrics_path, namespace
+=> container_network_transmit_bytes_total: cluster, job, metrics_path, namespace, !
 
 # dashboard k8s-resources-cluster
 ceil(sum by(namespace) (rate(container_fs_reads_total{job="kubelet", metrics_path="/metrics/cadvisor", container!="", device=~"(/dev/)?(mmcblk.p.+|nvme.+|rbd.+|sd.+|vd.+|xvd.+|dm-.+|md.+|dasd.+)", cluster="$cluster", namespace!=""}[$__rate_interval]) + rate(container_fs_writes_total{job="kubelet", metrics_path="/metrics/cadvisor", container!="", cluster="$cluster", namespace!=""}[$__rate_interval])))
@@ -443,7 +443,7 @@ sum by(namespace) (rate(container_fs_reads_bytes_total{job="kubelet", metrics_pa
 
 # dashboard k8s-resources-multicluster
 sum(cluster:node_cpu:ratio_rate5m) / count(cluster:node_cpu:ratio_rate5m)
-=> cluster:node_cpu:ratio_rate5m:
+=> cluster:node_cpu:ratio_rate5m: !
 
 # dashboard k8s-resources-multicluster
 sum(kube_pod_container_resource_requests{job="kube-state-metrics", resource="cpu"}) / sum(kube_node_status_allocatable{job="kube-state-metrics", resource="cpu"})
@@ -472,7 +472,7 @@ sum(kube_pod_container_resource_limits{job="kube-state-metrics", resource="memor
 
 # dashboard k8s-resources-multicluster
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m)) by (cluster)
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-multicluster
 sum(kube_pod_container_resource_requests{job="kube-state-metrics", resource="cpu"}) by (cluster)
@@ -481,7 +481,7 @@ sum(kube_pod_container_resource_requests{job="kube-state-metrics", resource="cpu
 # dashboard k8s-resources-multicluster
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m)) by (cluster) / sum(kube_pod_container_resource_requests{job="kube-state-metrics", resource="cpu"}) by (cluster)
 => kube_pod_container_resource_requests: cluster, job, resource
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-multicluster
 sum(kube_pod_container_resource_limits{job="kube-state-metrics", resource="cpu"}) by (cluster)
@@ -490,11 +490,11 @@ sum(kube_pod_container_resource_limits{job="kube-state-metrics", resource="cpu"}
 # dashboard k8s-resources-multicluster
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m)) by (cluster) / sum(kube_pod_container_resource_limits{job="kube-state-metrics", resource="cpu"}) by (cluster)
 => kube_pod_container_resource_limits: cluster, job, resource
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-multicluster
 sum(max by (cluster, namespace, pod, container)(container_memory_rss{job="kubelet", metrics_path="/metrics/cadvisor", container!=""})) by (cluster)
-=> container_memory_rss: cluster, container, job, metrics_path, namespace, pod
+=> container_memory_rss: cluster, container, job, metrics_path, namespace, pod, !
 
 # dashboard k8s-resources-multicluster
 sum(kube_pod_container_resource_requests{job="kube-state-metrics", resource="memory"}) by (cluster)
@@ -502,7 +502,7 @@ sum(kube_pod_container_resource_requests{job="kube-state-metrics", resource="mem
 
 # dashboard k8s-resources-multicluster
 sum(max by (cluster, namespace, pod, container)(container_memory_rss{job="kubelet", metrics_path="/metrics/cadvisor", container!=""})) by (cluster) / sum(kube_pod_container_resource_requests{job="kube-state-metrics", resource="memory"}) by (cluster)
-=> container_memory_rss: cluster, container, job, metrics_path, namespace, pod
+=> container_memory_rss: cluster, container, job, metrics_path, namespace, pod, !
 => kube_pod_container_resource_requests: cluster, job, resource
 
 # dashboard k8s-resources-multicluster
@@ -511,100 +511,100 @@ sum(kube_pod_container_resource_limits{job="kube-state-metrics", resource="memor
 
 # dashboard k8s-resources-multicluster
 sum(max by (cluster, namespace, pod, container)(container_memory_rss{job="kubelet", metrics_path="/metrics/cadvisor", container!=""})) by (cluster) / sum(kube_pod_container_resource_limits{job="kube-state-metrics", resource="memory"}) by (cluster)
-=> container_memory_rss: cluster, container, job, metrics_path, namespace, pod
+=> container_memory_rss: cluster, container, job, metrics_path, namespace, pod, !
 => kube_pod_container_resource_limits: cluster, job, resource
 
 # dashboard k8s-resources-namespace
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m{cluster="$cluster", namespace="$namespace"})) / sum(kube_pod_container_resource_requests{job="kube-state-metrics", cluster="$cluster", namespace="$namespace", resource="cpu"})
 => kube_pod_container_resource_requests: cluster, job, namespace, resource
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-namespace
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m{cluster="$cluster", namespace="$namespace"})) / sum(kube_pod_container_resource_limits{job="kube-state-metrics", cluster="$cluster", namespace="$namespace", resource="cpu"})
 => kube_pod_container_resource_limits: cluster, job, namespace, resource
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-namespace
 sum(max by (cluster, namespace, pod, container)(container_memory_working_set_bytes{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace",container!="", image!=""})) / sum(kube_pod_container_resource_requests{job="kube-state-metrics", cluster="$cluster", namespace="$namespace", resource="memory"})
-=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod
+=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod, !
 => kube_pod_container_resource_requests: cluster, job, namespace, resource
 
 # dashboard k8s-resources-namespace
 sum(max by (cluster, namespace, pod, container)(container_memory_working_set_bytes{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace",container!="", image!=""})) / sum(kube_pod_container_resource_limits{job="kube-state-metrics", cluster="$cluster", namespace="$namespace", resource="memory"})
-=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod
+=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod, !
 => kube_pod_container_resource_limits: cluster, job, namespace, resource
 
 # dashboard k8s-resources-namespace
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m{cluster="$cluster", namespace="$namespace"})) by (pod)
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-namespace
 scalar(max(kube_resourcequota{cluster="$cluster", namespace="$namespace", type="hard",resource="requests.cpu"}))
-=> kube_resourcequota: cluster, namespace, resource, type
+=> kube_resourcequota: cluster, namespace, resource, type, !
 
 # dashboard k8s-resources-namespace
 scalar(max(kube_resourcequota{cluster="$cluster", namespace="$namespace", type="hard",resource="limits.cpu"}))
-=> kube_resourcequota: cluster, namespace, resource, type
+=> kube_resourcequota: cluster, namespace, resource, type, !
 
 # dashboard k8s-resources-namespace
 sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests{cluster="$cluster", namespace="$namespace"})) by (pod)
-=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests: cluster, container, namespace, pod
+=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-namespace
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m{cluster="$cluster", namespace="$namespace"})) by (pod) / sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests{cluster="$cluster", namespace="$namespace"})) by (pod)
-=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests: cluster, container, namespace, pod
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod
+=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests: cluster, container, namespace, pod, !
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-namespace
 sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits{cluster="$cluster", namespace="$namespace"})) by (pod)
-=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits: cluster, container, namespace, pod
+=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-namespace
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m{cluster="$cluster", namespace="$namespace"})) by (pod) / sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits{cluster="$cluster", namespace="$namespace"})) by (pod)
-=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits: cluster, container, namespace, pod
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod
+=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits: cluster, container, namespace, pod, !
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-namespace
 sum(max by (cluster, namespace, pod, container)(container_memory_working_set_bytes{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace", container!="", image!=""})) by (pod)
-=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod
+=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod, !
 
 # dashboard k8s-resources-namespace
 scalar(max(kube_resourcequota{cluster="$cluster", namespace="$namespace", type="hard",resource="requests.memory"}))
-=> kube_resourcequota: cluster, namespace, resource, type
+=> kube_resourcequota: cluster, namespace, resource, type, !
 
 # dashboard k8s-resources-namespace
 scalar(max(kube_resourcequota{cluster="$cluster", namespace="$namespace", type="hard",resource="limits.memory"}))
-=> kube_resourcequota: cluster, namespace, resource, type
+=> kube_resourcequota: cluster, namespace, resource, type, !
 
 # dashboard k8s-resources-namespace
 sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{cluster="$cluster", namespace="$namespace"})) by (pod)
-=> cluster:namespace:pod_memory:active:kube_pod_container_resource_requests: cluster, container, namespace, pod
+=> cluster:namespace:pod_memory:active:kube_pod_container_resource_requests: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-namespace
 sum(max by (cluster, namespace, pod, container)(container_memory_working_set_bytes{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace",container!="", image!=""})) by (pod) / sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{cluster="$cluster", namespace="$namespace"})) by (pod)
-=> cluster:namespace:pod_memory:active:kube_pod_container_resource_requests: cluster, container, namespace, pod
-=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod
+=> cluster:namespace:pod_memory:active:kube_pod_container_resource_requests: cluster, container, namespace, pod, !
+=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod, !
 
 # dashboard k8s-resources-namespace
 sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_memory:active:kube_pod_container_resource_limits{cluster="$cluster", namespace="$namespace"})) by (pod)
-=> cluster:namespace:pod_memory:active:kube_pod_container_resource_limits: cluster, container, namespace, pod
+=> cluster:namespace:pod_memory:active:kube_pod_container_resource_limits: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-namespace
 sum(max by (cluster, namespace, pod, container)(container_memory_working_set_bytes{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace",container!="", image!=""})) by (pod) / sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_memory:active:kube_pod_container_resource_limits{cluster="$cluster", namespace="$namespace"})) by (pod)
-=> cluster:namespace:pod_memory:active:kube_pod_container_resource_limits: cluster, container, namespace, pod
-=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod
+=> cluster:namespace:pod_memory:active:kube_pod_container_resource_limits: cluster, container, namespace, pod, !
+=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod, !
 
 # dashboard k8s-resources-namespace
 sum(max by (cluster, namespace, pod, container)(container_memory_rss{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace",container!=""})) by (pod)
-=> container_memory_rss: cluster, container, job, metrics_path, namespace, pod
+=> container_memory_rss: cluster, container, job, metrics_path, namespace, pod, !
 
 # dashboard k8s-resources-namespace
 sum(max by (cluster, namespace, pod, container)(container_memory_cache{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace",container!=""})) by (pod)
-=> container_memory_cache: cluster, container, job, metrics_path, namespace, pod
+=> container_memory_cache: cluster, container, job, metrics_path, namespace, pod, !
 
 # dashboard k8s-resources-namespace
 sum(max by (cluster, namespace, pod, container)(container_memory_swap{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace",container!=""})) by (pod)
-=> container_memory_swap: cluster, container, job, metrics_path, namespace, pod
+=> container_memory_swap: cluster, container, job, metrics_path, namespace, pod, !
 
 # dashboard k8s-resources-namespace
 sum((8 * rate(container_network_receive_bytes_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval]))) by (pod)
@@ -684,25 +684,25 @@ sum(kube_node_status_allocatable{cluster="$cluster", job="kube-state-metrics", n
 
 # dashboard k8s-resources-node
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m{cluster="$cluster", node=~"$node"})) by (pod)
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, node, pod
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, node, pod, !
 
 # dashboard k8s-resources-node
 sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests{cluster="$cluster", node=~"$node"})) by (pod)
-=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests: cluster, container, namespace, node, pod
+=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests: cluster, container, namespace, node, pod, !
 
 # dashboard k8s-resources-node
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m{cluster="$cluster", node=~"$node"})) by (pod) / sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests{cluster="$cluster", node=~"$node"})) by (pod)
-=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests: cluster, container, namespace, node, pod
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, node, pod
+=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests: cluster, container, namespace, node, pod, !
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, node, pod, !
 
 # dashboard k8s-resources-node
 sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits{cluster="$cluster", node=~"$node"})) by (pod)
-=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits: cluster, container, namespace, node, pod
+=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits: cluster, container, namespace, node, pod, !
 
 # dashboard k8s-resources-node
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m{cluster="$cluster", node=~"$node"})) by (pod) / sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits{cluster="$cluster", node=~"$node"})) by (pod)
-=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits: cluster, container, namespace, node, pod
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, node, pod
+=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits: cluster, container, namespace, node, pod, !
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, node, pod, !
 
 # dashboard k8s-resources-node
 sum(kube_node_status_capacity{cluster="$cluster", job="kube-state-metrics", node=~"$node", resource="memory"})
@@ -714,49 +714,49 @@ sum(kube_node_status_allocatable{cluster="$cluster", job="kube-state-metrics", n
 
 # dashboard k8s-resources-node
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_memory_working_set_bytes{cluster="$cluster", node=~"$node", container!=""})) by (pod)
-=> node_namespace_pod_container:container_memory_working_set_bytes: cluster, container, namespace, node, pod
+=> node_namespace_pod_container:container_memory_working_set_bytes: cluster, container, namespace, node, pod, !
 
 # dashboard k8s-resources-node
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_memory_rss{cluster="$cluster", node=~"$node", container!=""})) by (pod)
-=> node_namespace_pod_container:container_memory_rss: cluster, container, namespace, node, pod
+=> node_namespace_pod_container:container_memory_rss: cluster, container, namespace, node, pod, !
 
 # dashboard k8s-resources-node
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_memory_working_set_bytes{cluster="$cluster", node=~"$node",container!=""})) by (pod)
-=> node_namespace_pod_container:container_memory_working_set_bytes: cluster, container, namespace, node, pod
+=> node_namespace_pod_container:container_memory_working_set_bytes: cluster, container, namespace, node, pod, !
 
 # dashboard k8s-resources-node
 sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{cluster="$cluster", node=~"$node"})) by (pod)
-=> cluster:namespace:pod_memory:active:kube_pod_container_resource_requests: cluster, container, namespace, node, pod
+=> cluster:namespace:pod_memory:active:kube_pod_container_resource_requests: cluster, container, namespace, node, pod, !
 
 # dashboard k8s-resources-node
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_memory_working_set_bytes{cluster="$cluster", node=~"$node",container!=""})) by (pod) / sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{cluster="$cluster", node=~"$node"})) by (pod)
-=> cluster:namespace:pod_memory:active:kube_pod_container_resource_requests: cluster, container, namespace, node, pod
-=> node_namespace_pod_container:container_memory_working_set_bytes: cluster, container, namespace, node, pod
+=> cluster:namespace:pod_memory:active:kube_pod_container_resource_requests: cluster, container, namespace, node, pod, !
+=> node_namespace_pod_container:container_memory_working_set_bytes: cluster, container, namespace, node, pod, !
 
 # dashboard k8s-resources-node
 sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_memory:active:kube_pod_container_resource_limits{cluster="$cluster", node=~"$node"})) by (pod)
-=> cluster:namespace:pod_memory:active:kube_pod_container_resource_limits: cluster, container, namespace, node, pod
+=> cluster:namespace:pod_memory:active:kube_pod_container_resource_limits: cluster, container, namespace, node, pod, !
 
 # dashboard k8s-resources-node
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_memory_working_set_bytes{cluster="$cluster", node=~"$node",container!=""})) by (pod) / sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_memory:active:kube_pod_container_resource_limits{cluster="$cluster", node=~"$node"})) by (pod)
-=> cluster:namespace:pod_memory:active:kube_pod_container_resource_limits: cluster, container, namespace, node, pod
-=> node_namespace_pod_container:container_memory_working_set_bytes: cluster, container, namespace, node, pod
+=> cluster:namespace:pod_memory:active:kube_pod_container_resource_limits: cluster, container, namespace, node, pod, !
+=> node_namespace_pod_container:container_memory_working_set_bytes: cluster, container, namespace, node, pod, !
 
 # dashboard k8s-resources-node
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_memory_rss{cluster="$cluster", node=~"$node",container!=""})) by (pod)
-=> node_namespace_pod_container:container_memory_rss: cluster, container, namespace, node, pod
+=> node_namespace_pod_container:container_memory_rss: cluster, container, namespace, node, pod, !
 
 # dashboard k8s-resources-node
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_memory_cache{cluster="$cluster", node=~"$node",container!=""})) by (pod)
-=> node_namespace_pod_container:container_memory_cache: cluster, container, namespace, node, pod
+=> node_namespace_pod_container:container_memory_cache: cluster, container, namespace, node, pod, !
 
 # dashboard k8s-resources-node
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_memory_swap{cluster="$cluster", node=~"$node",container!=""})) by (pod)
-=> node_namespace_pod_container:container_memory_swap: cluster, container, namespace, node, pod
+=> node_namespace_pod_container:container_memory_swap: cluster, container, namespace, node, pod, !
 
 # dashboard k8s-resources-nodes-overview
 count(kube_node_info{cluster="$cluster", job="kube-state-metrics"})
-=> kube_node_info: cluster, job
+=> kube_node_info: cluster, job, !
 
 # dashboard k8s-resources-nodes-overview
 sum(kubelet_running_pods{cluster="$cluster", job="kubelet", metrics_path="/metrics"})
@@ -802,7 +802,7 @@ sum by (node) (kube_node_status_allocatable{cluster="$cluster", job="kube-state-
 
 # dashboard k8s-resources-pod
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m{namespace="$namespace", pod="$pod", cluster="$cluster", container!=""})) by (container)
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-pod
 sum(
@@ -823,25 +823,25 @@ sum(increase(container_cpu_cfs_throttled_periods_total{job="kubelet", metrics_pa
 
 # dashboard k8s-resources-pod
 sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests{cluster="$cluster", namespace="$namespace", pod="$pod", container!=""})) by (container)
-=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests: cluster, container, namespace, pod
+=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-pod
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m{cluster="$cluster", namespace="$namespace", pod="$pod", container!=""})) by (container) / sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests{cluster="$cluster", namespace="$namespace", pod="$pod", container!=""})) by (container)
-=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests: cluster, container, namespace, pod
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod
+=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests: cluster, container, namespace, pod, !
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-pod
 sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits{cluster="$cluster", namespace="$namespace", pod="$pod", container!=""})) by (container)
-=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits: cluster, container, namespace, pod
+=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-pod
 sum(max by (cluster, namespace, pod, container)(node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m{cluster="$cluster", namespace="$namespace", pod="$pod", container!=""})) by (container) / sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits{cluster="$cluster", namespace="$namespace", pod="$pod", container!=""})) by (container)
-=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits: cluster, container, namespace, pod
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod
+=> cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits: cluster, container, namespace, pod, !
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-pod
 sum(max by (cluster, namespace, pod, container)(container_memory_working_set_bytes{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace", pod="$pod", container!="", image!=""})) by (container)
-=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod
+=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod, !
 
 # dashboard k8s-resources-pod
 sum(
@@ -857,33 +857,33 @@ sum(
 
 # dashboard k8s-resources-pod
 sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{cluster="$cluster", namespace="$namespace", pod="$pod"})) by (container)
-=> cluster:namespace:pod_memory:active:kube_pod_container_resource_requests: cluster, container, namespace, pod
+=> cluster:namespace:pod_memory:active:kube_pod_container_resource_requests: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-pod
 sum(max by (cluster, namespace, pod, container)(container_memory_working_set_bytes{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace", pod="$pod", image!=""})) by (container) / sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_memory:active:kube_pod_container_resource_requests{cluster="$cluster", namespace="$namespace", pod="$pod"})) by (container)
-=> cluster:namespace:pod_memory:active:kube_pod_container_resource_requests: cluster, container, namespace, pod
-=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod
+=> cluster:namespace:pod_memory:active:kube_pod_container_resource_requests: cluster, container, namespace, pod, !
+=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod, !
 
 # dashboard k8s-resources-pod
 sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_memory:active:kube_pod_container_resource_limits{cluster="$cluster", namespace="$namespace", pod="$pod"})) by (container)
-=> cluster:namespace:pod_memory:active:kube_pod_container_resource_limits: cluster, container, namespace, pod
+=> cluster:namespace:pod_memory:active:kube_pod_container_resource_limits: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-pod
 sum(max by (cluster, namespace, pod, container)(container_memory_working_set_bytes{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace", pod="$pod", container!="", image!=""})) by (container) / sum(max by (cluster, namespace, pod, container)(cluster:namespace:pod_memory:active:kube_pod_container_resource_limits{cluster="$cluster", namespace="$namespace", pod="$pod"})) by (container)
-=> cluster:namespace:pod_memory:active:kube_pod_container_resource_limits: cluster, container, namespace, pod
-=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod
+=> cluster:namespace:pod_memory:active:kube_pod_container_resource_limits: cluster, container, namespace, pod, !
+=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod, !
 
 # dashboard k8s-resources-pod
 sum(max by (cluster, namespace, pod, container)(container_memory_rss{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace", pod="$pod", container != "", container != "POD"})) by (container)
-=> container_memory_rss: cluster, container, job, metrics_path, namespace, pod
+=> container_memory_rss: cluster, container, job, metrics_path, namespace, pod, !
 
 # dashboard k8s-resources-pod
 sum(max by (cluster, namespace, pod, container)(container_memory_cache{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace", pod="$pod", container != "", container != "POD"})) by (container)
-=> container_memory_cache: cluster, container, job, metrics_path, namespace, pod
+=> container_memory_cache: cluster, container, job, metrics_path, namespace, pod, !
 
 # dashboard k8s-resources-pod
 sum(max by (cluster, namespace, pod, container)(container_memory_swap{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace", pod="$pod", container != "", container != "POD"})) by (container)
-=> container_memory_swap: cluster, container, job, metrics_path, namespace, pod
+=> container_memory_swap: cluster, container, job, metrics_path, namespace, pod, !
 
 # dashboard k8s-resources-pod
 sum((8 * irate(container_network_receive_bytes_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace", pod=~"$pod"}[$__rate_interval]))) by (pod)
@@ -963,7 +963,7 @@ sum by(container) (rate(container_fs_reads_bytes_total{job="kubelet", metrics_pa
 
 # dashboard k8s-resources-windows-cluster
 1 - avg(rate(windows_cpu_time_total{cluster="$cluster", job="kubernetes-windows-exporter", mode="idle"}[$__rate_interval]))
-=> windows_cpu_time_total: cluster, job, mode
+=> windows_cpu_time_total: cluster, job, mode, !
 
 # dashboard k8s-resources-windows-cluster
 sum(kube_pod_windows_container_resource_cpu_cores_request{cluster="$cluster"}) / sum(node:windows_node_num_cpu:sum{cluster="$cluster"})
@@ -1136,8 +1136,8 @@ sum(
   * on(cluster, namespace, pod)
     group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~"$workload", workload_type=~"$type"}
 ) by (pod)
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-workload
 sum(
@@ -1145,8 +1145,8 @@ sum(
   * on(cluster, namespace, pod)
     group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~"$workload", workload_type=~"$type"}
 ) by (pod)
-=> kube_pod_container_resource_requests: cluster, container, job, namespace, pod, resource
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_container_resource_requests: cluster, container, job, namespace, pod, resource, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workload
 sum(
@@ -1159,9 +1159,9 @@ sum(
   * on(cluster, namespace, pod)
     group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~"$workload", workload_type=~"$type"}
 ) by (pod)
-=> kube_pod_container_resource_requests: cluster, container, job, namespace, pod, resource
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod
+=> kube_pod_container_resource_requests: cluster, container, job, namespace, pod, resource, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-workload
 sum(
@@ -1169,8 +1169,8 @@ sum(
   * on(cluster, namespace, pod)
     group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~"$workload", workload_type=~"$type"}
 ) by (pod)
-=> kube_pod_container_resource_limits: cluster, container, job, namespace, pod, resource
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_container_resource_limits: cluster, container, job, namespace, pod, resource, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workload
 sum(
@@ -1183,9 +1183,9 @@ sum(
   * on(cluster, namespace, pod)
     group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~"$workload", workload_type=~"$type"}
 ) by (pod)
-=> kube_pod_container_resource_limits: cluster, container, job, namespace, pod, resource
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod
+=> kube_pod_container_resource_limits: cluster, container, job, namespace, pod, resource, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-workload
 sum(
@@ -1193,8 +1193,8 @@ sum(
   * on(cluster, namespace, pod)
     group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~"$workload", workload_type=~"$type"}
 ) by (pod)
-=> container_memory_working_set_bytes: cluster, container, image, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> container_memory_working_set_bytes: cluster, container, image, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workload
 sum(
@@ -1202,8 +1202,8 @@ sum(
   * on(cluster, namespace, pod)
     group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~"$workload", workload_type=~"$type"}
 ) by (pod)
-=> kube_pod_container_resource_requests: cluster, container, job, namespace, pod, resource
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_container_resource_requests: cluster, container, job, namespace, pod, resource, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workload
 sum(
@@ -1216,9 +1216,9 @@ sum(
   * on(cluster, namespace, pod)
     group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~"$workload", workload_type=~"$type"}
 ) by (pod)
-=> container_memory_working_set_bytes: cluster, container, image, namespace, pod
-=> kube_pod_container_resource_requests: cluster, container, job, namespace, pod, resource
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> container_memory_working_set_bytes: cluster, container, image, namespace, pod, !
+=> kube_pod_container_resource_requests: cluster, container, job, namespace, pod, resource, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workload
 sum(
@@ -1226,8 +1226,8 @@ sum(
   * on(cluster, namespace, pod)
     group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~"$workload", workload_type=~"$type"}
 ) by (pod)
-=> kube_pod_container_resource_limits: cluster, container, job, namespace, pod, resource
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_container_resource_limits: cluster, container, job, namespace, pod, resource, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workload
 sum(
@@ -1240,65 +1240,65 @@ sum(
   * on(cluster, namespace, pod)
     group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~"$workload", workload_type=~"$type"}
 ) by (pod)
-=> container_memory_working_set_bytes: cluster, container, image, namespace, pod
-=> kube_pod_container_resource_limits: cluster, container, job, namespace, pod, resource
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> container_memory_working_set_bytes: cluster, container, image, namespace, pod, !
+=> kube_pod_container_resource_limits: cluster, container, job, namespace, pod, resource, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workload
 (sum((8 * rate(container_network_receive_bytes_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval]))
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~"$workload", workload_type=~"$type"}) by (pod))
 => container_network_receive_bytes_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workload
 (sum((8 * rate(container_network_transmit_bytes_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval]))
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~"$workload", workload_type=~"$type"}) by (pod))
 => container_network_transmit_bytes_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workload
 (sum(rate(container_network_receive_packets_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval])
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~"$workload", workload_type=~"$type"}) by (pod))
 => container_network_receive_packets_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workload
 (sum(rate(container_network_transmit_packets_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval])
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~"$workload", workload_type=~"$type"}) by (pod))
 => container_network_transmit_packets_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workload
 (sum(rate(container_network_receive_packets_dropped_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval])
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~"$workload", workload_type=~"$type"}) by (pod))
 => container_network_receive_packets_dropped_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workload
 (sum(rate(container_network_transmit_packets_dropped_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval])
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~"$workload", workload_type=~"$type"}) by (pod))
 => container_network_transmit_packets_dropped_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workload
 (avg((8 * rate(container_network_receive_bytes_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval]))
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~"$workload", workload_type=~"$type"}) by (pod))
-=> container_network_receive_bytes_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> container_network_receive_bytes_total: cluster, job, metrics_path, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workload
 (avg((8 * rate(container_network_transmit_bytes_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval]))
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~"$workload", workload_type=~"$type"}) by (pod))
-=> container_network_transmit_bytes_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> container_network_transmit_bytes_total: cluster, job, metrics_path, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 sum(
@@ -1306,20 +1306,20 @@ sum(
 * on(cluster, namespace, pod)
   group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload_type=~"$type"}
 ) by (workload, workload_type)
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-workloads-namespace
 scalar(max(kube_resourcequota{cluster="$cluster", namespace="$namespace", type="hard",resource=~"requests.cpu|cpu"}))
-=> kube_resourcequota: cluster, namespace, resource, type
+=> kube_resourcequota: cluster, namespace, resource, type, !
 
 # dashboard k8s-resources-workloads-namespace
 scalar(max(kube_resourcequota{cluster="$cluster", namespace="$namespace", type="hard",resource=~"limits.cpu"}))
-=> kube_resourcequota: cluster, namespace, resource, type
+=> kube_resourcequota: cluster, namespace, resource, type, !
 
 # dashboard k8s-resources-workloads-namespace
 count(namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload_type=~"$type"}) by (workload, workload_type)
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 sum(
@@ -1327,8 +1327,8 @@ sum(
 * on(cluster, namespace, pod)
   group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload_type=~"$type"}
 ) by (workload, workload_type)
-=> kube_pod_container_resource_requests: cluster, container, job, namespace, pod, resource
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_container_resource_requests: cluster, container, job, namespace, pod, resource, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 sum(
@@ -1341,9 +1341,9 @@ sum(
 * on(cluster, namespace, pod)
   group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload_type=~"$type"}
 ) by (workload, workload_type)
-=> kube_pod_container_resource_requests: cluster, container, job, namespace, pod, resource
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod
+=> kube_pod_container_resource_requests: cluster, container, job, namespace, pod, resource, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-workloads-namespace
 sum(
@@ -1351,8 +1351,8 @@ sum(
 * on(cluster, namespace, pod)
   group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload_type=~"$type"}
 ) by (workload, workload_type)
-=> kube_pod_container_resource_limits: cluster, container, job, namespace, pod, resource
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_container_resource_limits: cluster, container, job, namespace, pod, resource, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 sum(
@@ -1365,9 +1365,9 @@ sum(
 * on(cluster, namespace, pod)
   group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload_type=~"$type"}
 ) by (workload, workload_type)
-=> kube_pod_container_resource_limits: cluster, container, job, namespace, pod, resource
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
-=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod
+=> kube_pod_container_resource_limits: cluster, container, job, namespace, pod, resource, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
+=> node_namespace_pod_container:container_cpu_usage_seconds_total:sum_rate5m: cluster, container, namespace, pod, !
 
 # dashboard k8s-resources-workloads-namespace
 sum(
@@ -1375,16 +1375,16 @@ sum(
   * on(cluster, namespace, pod)
     group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload_type=~"$type"}
 ) by (workload, workload_type)
-=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 scalar(max(kube_resourcequota{cluster="$cluster", namespace="$namespace", type="hard",resource=~"requests.memory|memory"}))
-=> kube_resourcequota: cluster, namespace, resource, type
+=> kube_resourcequota: cluster, namespace, resource, type, !
 
 # dashboard k8s-resources-workloads-namespace
 scalar(max(kube_resourcequota{cluster="$cluster", namespace="$namespace", type="hard",resource=~"limits.memory"}))
-=> kube_resourcequota: cluster, namespace, resource, type
+=> kube_resourcequota: cluster, namespace, resource, type, !
 
 # dashboard k8s-resources-workloads-namespace
 sum(
@@ -1392,8 +1392,8 @@ sum(
 * on(cluster, namespace, pod)
   group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload_type=~"$type"}
 ) by (workload, workload_type)
-=> kube_pod_container_resource_requests: cluster, container, job, namespace, pod, resource
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_container_resource_requests: cluster, container, job, namespace, pod, resource, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 sum(
@@ -1406,9 +1406,9 @@ sum(
 * on(cluster, namespace, pod)
   group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload_type=~"$type"}
 ) by (workload, workload_type)
-=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod
-=> kube_pod_container_resource_requests: cluster, container, job, namespace, pod, resource
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod, !
+=> kube_pod_container_resource_requests: cluster, container, job, namespace, pod, resource, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 sum(
@@ -1416,8 +1416,8 @@ sum(
 * on(cluster, namespace, pod)
   group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload_type=~"$type"}
 ) by (workload, workload_type)
-=> kube_pod_container_resource_limits: cluster, container, job, namespace, pod, resource
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_container_resource_limits: cluster, container, job, namespace, pod, resource, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 sum(
@@ -1430,107 +1430,107 @@ sum(
 * on(cluster, namespace, pod)
   group_left(workload, workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload_type=~"$type"}
 ) by (workload, workload_type)
-=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod
-=> kube_pod_container_resource_limits: cluster, container, job, namespace, pod, resource
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> container_memory_working_set_bytes: cluster, container, image, job, metrics_path, namespace, pod, !
+=> kube_pod_container_resource_limits: cluster, container, job, namespace, pod, resource, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 (sum((8 * rate(container_network_receive_bytes_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval]))
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload_type=~"$type"}) by (workload))
 => container_network_receive_bytes_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 (sum((8 * rate(container_network_transmit_bytes_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval]))
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload_type=~"$type"}) by (workload))
 => container_network_transmit_bytes_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 (sum(rate(container_network_receive_packets_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval])
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload_type=~"$type"}) by (workload))
 => container_network_receive_packets_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 (sum(rate(container_network_transmit_packets_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval])
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload_type=~"$type"}) by (workload))
 => container_network_transmit_packets_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 (sum(rate(container_network_receive_packets_dropped_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval])
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload_type=~"$type"}) by (workload))
 => container_network_receive_packets_dropped_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 (sum(rate(container_network_transmit_packets_dropped_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval])
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload_type=~"$type"}) by (workload))
 => container_network_transmit_packets_dropped_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 (sum((8 * rate(container_network_receive_bytes_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval]))
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~".+", workload_type=~"$type"}) by (workload))
 => container_network_receive_bytes_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 (sum((8 * rate(container_network_transmit_bytes_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval]))
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~".+", workload_type=~"$type"}) by (workload))
 => container_network_transmit_bytes_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 (avg((8 * rate(container_network_receive_bytes_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval]))
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~".+", workload_type=~"$type"}) by (workload))
-=> container_network_receive_bytes_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> container_network_receive_bytes_total: cluster, job, metrics_path, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 (avg((8 * rate(container_network_transmit_bytes_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval]))
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~".+", workload_type=~"$type"}) by (workload))
-=> container_network_transmit_bytes_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> container_network_transmit_bytes_total: cluster, job, metrics_path, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 (sum(rate(container_network_receive_packets_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval])
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~".+", workload_type=~"$type"}) by (workload))
 => container_network_receive_packets_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 (sum(rate(container_network_transmit_packets_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval])
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~".+", workload_type=~"$type"}) by (workload))
 => container_network_transmit_packets_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 (sum(rate(container_network_receive_packets_dropped_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval])
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~".+", workload_type=~"$type"}) by (workload))
 => container_network_receive_packets_dropped_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-resources-workloads-namespace
 (sum(rate(container_network_transmit_packets_dropped_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster", namespace="$namespace"}[$__rate_interval])
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster", namespace="$namespace", workload=~".+", workload_type=~"$type"}) by (workload))
 => container_network_transmit_packets_dropped_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard k8s-windows-cluster-rsrc-use
 node:windows_node_cpu_utilisation:avg1m{cluster="$cluster"} * node:windows_node_num_cpu:sum{cluster="$cluster"} / scalar(sum(node:windows_node_num_cpu:sum{cluster="$cluster"}))
@@ -1547,7 +1547,7 @@ node:windows_node_memory_swap_io_pages:irate{cluster="$cluster"}
 
 # dashboard k8s-windows-cluster-rsrc-use
 node:windows_node_disk_utilisation:avg_irate{cluster="$cluster"} / scalar(node:windows_node:sum{cluster="$cluster"})
-=> node:windows_node:sum: cluster
+=> node:windows_node:sum: cluster, !
 => node:windows_node_disk_utilisation:avg_irate: cluster, *
 
 # dashboard k8s-windows-cluster-rsrc-use
@@ -1584,11 +1584,11 @@ max(
 
 # dashboard k8s-windows-node-rsrc-use
 max(node:windows_node_memory_totalCached_bytes:sum{cluster="$cluster", instance="$instance"})
-=> node:windows_node_memory_totalCached_bytes:sum: cluster, instance
+=> node:windows_node_memory_totalCached_bytes:sum: cluster, instance, !
 
 # dashboard k8s-windows-node-rsrc-use
 max(windows_memory_available_bytes{cluster="$cluster", job="kubernetes-windows-exporter", instance="$instance"})
-=> windows_memory_available_bytes: cluster, instance, job
+=> windows_memory_available_bytes: cluster, instance, job, !
 
 # dashboard k8s-windows-node-rsrc-use
 node:windows_node_memory_swap_io_pages:irate{cluster="$cluster", instance="$instance"}
@@ -1600,11 +1600,11 @@ node:windows_node_disk_utilisation:avg_irate{cluster="$cluster", instance="$inst
 
 # dashboard k8s-windows-node-rsrc-use
 max(rate(windows_logical_disk_read_bytes_total{cluster="$cluster", job="kubernetes-windows-exporter", instance="$instance"}[$__rate_interval]))
-=> windows_logical_disk_read_bytes_total: cluster, instance, job
+=> windows_logical_disk_read_bytes_total: cluster, instance, job, !
 
 # dashboard k8s-windows-node-rsrc-use
 max(rate(windows_logical_disk_write_bytes_total{cluster="$cluster", job="kubernetes-windows-exporter", instance="$instance"}[$__rate_interval]))
-=> windows_logical_disk_write_bytes_total: cluster, instance, job
+=> windows_logical_disk_write_bytes_total: cluster, instance, job, !
 
 # dashboard k8s-windows-node-rsrc-use
 max(rate(windows_logical_disk_read_seconds_total{cluster="$cluster", job="kubernetes-windows-exporter",  instance="$instance"}[$__rate_interval]) + rate(windows_logical_disk_write_seconds_total{cluster="$cluster", job="kubernetes-windows-exporter", instance="$instance"}[$__rate_interval]))
@@ -1749,7 +1749,7 @@ sum (
     )
 )
 => container_network_receive_bytes_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
+=> kube_pod_info: cluster, host_network, namespace, pod, !
 
 # dashboard namespace-by-pod
 sum (
@@ -1761,7 +1761,7 @@ sum (
     )
 )
 => container_network_transmit_bytes_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
+=> kube_pod_info: cluster, host_network, namespace, pod, !
 
 # dashboard namespace-by-pod
 sum by (pod) (
@@ -1773,7 +1773,7 @@ sum by (pod) (
     )
 )
 => container_network_receive_bytes_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
+=> kube_pod_info: cluster, host_network, namespace, pod, !
 
 # dashboard namespace-by-pod
 sum by (pod) (
@@ -1785,7 +1785,7 @@ sum by (pod) (
     )
 )
 => container_network_transmit_bytes_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
+=> kube_pod_info: cluster, host_network, namespace, pod, !
 
 # dashboard namespace-by-pod
 sum by (pod) (
@@ -1797,7 +1797,7 @@ sum by (pod) (
     )
 )
 => container_network_receive_packets_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
+=> kube_pod_info: cluster, host_network, namespace, pod, !
 
 # dashboard namespace-by-pod
 sum by (pod) (
@@ -1809,7 +1809,7 @@ sum by (pod) (
     )
 )
 => container_network_transmit_packets_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
+=> kube_pod_info: cluster, host_network, namespace, pod, !
 
 # dashboard namespace-by-pod
 sum by (pod) (
@@ -1821,7 +1821,7 @@ sum by (pod) (
     )
 )
 => container_network_receive_packets_dropped_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
+=> kube_pod_info: cluster, host_network, namespace, pod, !
 
 # dashboard namespace-by-pod
 sum by (pod) (
@@ -1833,7 +1833,7 @@ sum by (pod) (
     )
 )
 => container_network_transmit_packets_dropped_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
+=> kube_pod_info: cluster, host_network, namespace, pod, !
 
 # dashboard namespace-by-pod
 sum by (pod) (
@@ -1845,7 +1845,7 @@ sum by (pod) (
     )
 )
 => container_network_receive_packets_dropped_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
+=> kube_pod_info: cluster, host_network, namespace, pod, !
 
 # dashboard namespace-by-workload
 sort_desc(sum((8 * rate(container_network_receive_bytes_total{cluster="$cluster",namespace="$namespace"}[$__rate_interval]))
@@ -1857,8 +1857,8 @@ sort_desc(sum((8 * rate(container_network_receive_bytes_total{cluster="$cluster"
 * on (cluster,namespace,pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster",namespace="$namespace", workload=~".+", workload_type=~"$type"}) by (workload))
 => container_network_receive_bytes_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_info: cluster, host_network, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard namespace-by-workload
 sort_desc(sum((8 * rate(container_network_transmit_bytes_total{cluster="$cluster",namespace="$namespace"}[$__rate_interval]))
@@ -1870,8 +1870,8 @@ sort_desc(sum((8 * rate(container_network_transmit_bytes_total{cluster="$cluster
 * on (cluster,namespace,pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster",namespace="$namespace", workload=~".+", workload_type=~"$type"}) by (workload))
 => container_network_transmit_bytes_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_info: cluster, host_network, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard namespace-by-workload
 sort_desc(
@@ -1887,8 +1887,8 @@ sort_desc(
   )
 )
 => container_network_receive_bytes_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_info: cluster, host_network, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard namespace-by-workload
 sort_desc(
@@ -1904,8 +1904,8 @@ sort_desc(
   )
 )
 => container_network_transmit_bytes_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_info: cluster, host_network, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard namespace-by-workload
 sort_desc(
@@ -1921,8 +1921,8 @@ sort_desc(
   )
 )
 => container_network_receive_bytes_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_info: cluster, host_network, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard namespace-by-workload
 sort_desc(
@@ -1938,8 +1938,8 @@ sort_desc(
   )
 )
 => container_network_transmit_bytes_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_info: cluster, host_network, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard namespace-by-workload
 sort_desc(
@@ -1955,8 +1955,8 @@ sort_desc(
   )
 )
 => container_network_receive_packets_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_info: cluster, host_network, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard namespace-by-workload
 sort_desc(
@@ -1972,8 +1972,8 @@ sort_desc(
   )
 )
 => container_network_transmit_packets_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_info: cluster, host_network, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard namespace-by-workload
 sort_desc(
@@ -1989,8 +1989,8 @@ sort_desc(
   )
 )
 => container_network_receive_packets_dropped_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_info: cluster, host_network, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard namespace-by-workload
 sort_desc(
@@ -2006,8 +2006,8 @@ sort_desc(
   )
 )
 => container_network_transmit_packets_dropped_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_info: cluster, host_network, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard namespace-by-workload
 sort_desc(avg((8 * rate(container_network_receive_bytes_total{cluster="$cluster",namespace="$namespace"}[$__rate_interval]))
@@ -2018,9 +2018,9 @@ sort_desc(avg((8 * rate(container_network_receive_bytes_total{cluster="$cluster"
     )
 * on (cluster,namespace,pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster",namespace="$namespace", workload=~".+", workload_type=~"$type"}) by (workload))
-=> container_network_receive_bytes_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> container_network_receive_bytes_total: cluster, namespace, pod, !
+=> kube_pod_info: cluster, host_network, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard namespace-by-workload
 sort_desc(avg((8 * rate(container_network_transmit_bytes_total{cluster="$cluster",namespace="$namespace"}[$__rate_interval]))
@@ -2031,9 +2031,9 @@ sort_desc(avg((8 * rate(container_network_transmit_bytes_total{cluster="$cluster
     )
 * on (cluster,namespace,pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster",namespace="$namespace", workload=~".+", workload_type=~"$type"}) by (workload))
-=> container_network_transmit_bytes_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> container_network_transmit_bytes_total: cluster, namespace, pod, !
+=> kube_pod_info: cluster, host_network, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard namespace-by-workload
 sort_desc(sum(rate(container_network_receive_packets_total{cluster="$cluster",namespace="$namespace"}[$__rate_interval])
@@ -2045,8 +2045,8 @@ sort_desc(sum(rate(container_network_receive_packets_total{cluster="$cluster",na
 * on (cluster,namespace,pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster",namespace="$namespace", workload=~".+", workload_type=~"$type"}) by (workload))
 => container_network_receive_packets_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_info: cluster, host_network, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard namespace-by-workload
 sort_desc(sum(rate(container_network_transmit_packets_total{cluster="$cluster",namespace="$namespace"}[$__rate_interval])
@@ -2058,8 +2058,8 @@ sort_desc(sum(rate(container_network_transmit_packets_total{cluster="$cluster",n
 * on (cluster,namespace,pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster",namespace="$namespace", workload=~".+", workload_type=~"$type"}) by (workload))
 => container_network_transmit_packets_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_info: cluster, host_network, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard namespace-by-workload
 sort_desc(sum(rate(container_network_receive_packets_dropped_total{cluster="$cluster",namespace="$namespace"}[$__rate_interval])
@@ -2071,8 +2071,8 @@ sort_desc(sum(rate(container_network_receive_packets_dropped_total{cluster="$clu
 * on (cluster,namespace,pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster",namespace="$namespace", workload=~".+", workload_type=~"$type"}) by (workload))
 => container_network_receive_packets_dropped_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_info: cluster, host_network, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard namespace-by-workload
 sort_desc(sum(rate(container_network_transmit_packets_dropped_total{cluster="$cluster",namespace="$namespace"}[$__rate_interval])
@@ -2084,8 +2084,8 @@ sort_desc(sum(rate(container_network_transmit_packets_dropped_total{cluster="$cl
 * on (cluster,namespace,pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster",namespace="$namespace", workload=~".+", workload_type=~"$type"}) by (workload))
 => container_network_transmit_packets_dropped_total: cluster, namespace, pod
-=> kube_pod_info: cluster, host_network, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> kube_pod_info: cluster, host_network, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard node-cluster-rsrc-use
 ((
@@ -2226,7 +2226,7 @@ node_load15{job="node-exporter", instance="$instance", cluster=~"$cluster"}
 
 # dashboard nodes-aix
 count(node_cpu_seconds_total{job="node-exporter", instance="$instance", cluster=~"$cluster", mode="idle"})
-=> node_cpu_seconds_total: cluster, instance, job, mode
+=> node_cpu_seconds_total: cluster, instance, job, mode, !
 
 # dashboard nodes-aix
 node_memory_total_bytes{job="node-exporter", instance="$instance", cluster=~"$cluster"}
@@ -2247,8 +2247,8 @@ node_memory_total_bytes{job="node-exporter", instance="$instance", cluster=~"$cl
   avg(node_memory_total_bytes{job="node-exporter", instance="$instance", cluster=~"$cluster"})
   * 100
 )
-=> node_memory_available_bytes: cluster, instance, job
-=> node_memory_total_bytes: cluster, instance, job
+=> node_memory_available_bytes: cluster, instance, job, !
+=> node_memory_total_bytes: cluster, instance, job, !
 
 # dashboard nodes-aix
 rate(node_disk_read_bytes_total{job="node-exporter", instance="$instance", cluster=~"$cluster", device=~"(/dev/)?(mmcblk.p.+|nvme.+|rbd.+|sd.+|vd.+|xvd.+|dm-.+|md.+|dasd.+)"}[$__rate_interval])
@@ -2264,11 +2264,11 @@ rate(node_disk_io_time_seconds_total{job="node-exporter", instance="$instance", 
 
 # dashboard nodes-aix
 max by (mountpoint) (node_filesystem_size_bytes{job="node-exporter", instance="$instance", cluster=~"$cluster", fstype!="", mountpoint!=""})
-=> node_filesystem_size_bytes: cluster, fstype, instance, job, mountpoint
+=> node_filesystem_size_bytes: cluster, fstype, instance, job, mountpoint, !
 
 # dashboard nodes-aix
 max by (mountpoint) (node_filesystem_avail_bytes{job="node-exporter", instance="$instance", cluster=~"$cluster", fstype!="", mountpoint!=""})
-=> node_filesystem_avail_bytes: cluster, fstype, instance, job, mountpoint
+=> node_filesystem_avail_bytes: cluster, fstype, instance, job, mountpoint, !
 
 # dashboard nodes-aix
 rate(node_network_receive_bytes_total{job="node-exporter", instance="$instance", cluster=~"$cluster", device!="lo"}[$__rate_interval]) * 8
@@ -2318,11 +2318,11 @@ node_memory_compressed_bytes{job="node-exporter", instance="$instance", cluster=
 )
 *
 100
-=> node_memory_compressed_bytes: cluster, instance, job
-=> node_memory_internal_bytes: cluster, instance, job
-=> node_memory_purgeable_bytes: cluster, instance, job
-=> node_memory_total_bytes: cluster, instance, job
-=> node_memory_wired_bytes: cluster, instance, job
+=> node_memory_compressed_bytes: cluster, instance, job, !
+=> node_memory_internal_bytes: cluster, instance, job, !
+=> node_memory_purgeable_bytes: cluster, instance, job, !
+=> node_memory_total_bytes: cluster, instance, job, !
+=> node_memory_wired_bytes: cluster, instance, job, !
 
 # dashboard nodes
 (
@@ -2358,8 +2358,8 @@ node_memory_MemFree_bytes{job="node-exporter", instance="$instance", cluster=~"$
   avg(node_memory_MemTotal_bytes{job="node-exporter", instance="$instance", cluster=~"$cluster"})
 * 100
 )
-=> node_memory_MemAvailable_bytes: cluster, instance, job
-=> node_memory_MemTotal_bytes: cluster, instance, job
+=> node_memory_MemAvailable_bytes: cluster, instance, job, !
+=> node_memory_MemTotal_bytes: cluster, instance, job, !
 
 # dashboard persistentvolumesusage
 (
@@ -2526,11 +2526,11 @@ rate(prometheus_remote_storage_enqueue_retries_total{cluster=~"$cluster", instan
 
 # dashboard prometheus
 count by (cluster, job, instance, version) (prometheus_build_info{cluster=~"$cluster", job=~"$job", instance=~"$instance"})
-=> prometheus_build_info: cluster, instance, job, version
+=> prometheus_build_info: cluster, instance, job, version, !
 
 # dashboard prometheus
 max by (cluster, job, instance) (time() - process_start_time_seconds{cluster=~"$cluster", job=~"$job", instance=~"$instance"})
-=> process_start_time_seconds: cluster, instance, job
+=> process_start_time_seconds: cluster, instance, job, !
 
 # dashboard prometheus
 sum(rate(prometheus_target_sync_length_seconds_sum{cluster=~"$cluster",job=~"$job",instance=~"$instance"}[5m])) by (cluster, job, scrape_job, instance) * 1e3
@@ -2583,7 +2583,7 @@ rate(prometheus_engine_query_duration_seconds_count{cluster=~"$cluster",job=~"$j
 
 # dashboard prometheus
 max by (slice) (prometheus_engine_query_duration_seconds{quantile="0.9",cluster=~"$cluster", job=~"$job",instance=~"$instance"}) * 1e3
-=> prometheus_engine_query_duration_seconds: cluster, instance, job, quantile, slice
+=> prometheus_engine_query_duration_seconds: cluster, instance, job, quantile, slice, !
 
 # dashboard proxy
 sum(up{cluster="$cluster", job="kube-proxy"})
@@ -2718,56 +2718,56 @@ sort_desc(sum((8 * rate(container_network_receive_bytes_total{job="kubelet", met
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster",namespace=~"$namespace", workload=~"$workload", workload_type=~"$type"}) by (pod))
 => container_network_receive_bytes_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard workload-total
 sort_desc(sum((8 * rate(container_network_transmit_bytes_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster",namespace=~"$namespace"}[$__rate_interval]))
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster",namespace=~"$namespace", workload=~"$workload", workload_type=~"$type"}) by (pod))
 => container_network_transmit_bytes_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard workload-total
 sort_desc(avg((8 * rate(container_network_receive_bytes_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster",namespace=~"$namespace"}[$__rate_interval]))
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster",namespace=~"$namespace", workload=~"$workload", workload_type=~"$type"}) by (pod))
-=> container_network_receive_bytes_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> container_network_receive_bytes_total: cluster, job, metrics_path, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard workload-total
 sort_desc(avg((8 * rate(container_network_transmit_bytes_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster",namespace=~"$namespace"}[$__rate_interval]))
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster",namespace=~"$namespace", workload=~"$workload", workload_type=~"$type"}) by (pod))
-=> container_network_transmit_bytes_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> container_network_transmit_bytes_total: cluster, job, metrics_path, namespace, pod, !
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard workload-total
 sort_desc(sum(rate(container_network_receive_packets_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster",namespace=~"$namespace"}[$__rate_interval])
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster",namespace=~"$namespace", workload=~"$workload", workload_type=~"$type"}) by (pod))
 => container_network_receive_packets_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard workload-total
 sort_desc(sum(rate(container_network_transmit_packets_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster",namespace=~"$namespace"}[$__rate_interval])
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster",namespace=~"$namespace", workload=~"$workload", workload_type=~"$type"}) by (pod))
 => container_network_transmit_packets_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard workload-total
 sort_desc(sum(rate(container_network_receive_packets_dropped_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster",namespace=~"$namespace"}[$__rate_interval])
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster",namespace=~"$namespace", workload=~"$workload", workload_type=~"$type"}) by (pod))
 => container_network_receive_packets_dropped_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # dashboard workload-total
 sort_desc(sum(rate(container_network_transmit_packets_dropped_total{job="kubelet", metrics_path="/metrics/cadvisor", cluster="$cluster",namespace=~"$namespace"}[$__rate_interval])
 * on (cluster, namespace, pod)
 group_left(workload,workload_type) namespace_workload_pod:kube_pod_owner:relabel{cluster="$cluster",namespace=~"$namespace", workload=~"$workload", workload_type=~"$type"}) by (pod))
 => container_network_transmit_packets_dropped_total: cluster, job, metrics_path, namespace, pod
-=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type
+=> namespace_workload_pod:kube_pod_owner:relabel: cluster, namespace, pod, workload, workload_type, !
 
 # rule AlertmanagerFailedReload
 # Without max_over_time, failed scrapes could create false negatives, see
@@ -2818,7 +2818,7 @@ count by (namespace,service) (
   count_values by (namespace,service) ("config_hash", alertmanager_config_hash{job="alertmanager-main",container="alertmanager",namespace="monitoring"})
 )
 != 1
-=> alertmanager_config_hash: container, job, namespace, service
+=> alertmanager_config_hash: container, job, namespace, service, !
 
 # rule AlertmanagerClusterDown
 (
@@ -2831,7 +2831,7 @@ count by (namespace,service) (
   )
 )
 >= 0.5
-=> up: container, job, namespace, service
+=> up: container, job, namespace, service, !
 
 # rule AlertmanagerClusterCrashlooping
 (
@@ -2844,8 +2844,8 @@ count by (namespace,service) (
   )
 )
 >= 0.5
-=> process_start_time_seconds: container, job, namespace, service
-=> up: container, job, namespace, service
+=> process_start_time_seconds: container, job, namespace, service, !
+=> up: container, job, namespace, service, !
 
 # rule AlertmanagerClusterFailedPeers
 # Without max_over_time, failed scrapes could create false negatives, see
@@ -2866,7 +2866,7 @@ sum by (namespace, job, handler, status_code) (rate(grafana_http_request_duratio
 
 # rule TargetDown
 100 * (count(up == 0) BY (cluster, job, namespace, service) / count(up) BY (cluster, job, namespace, service)) > 10
-=> up: cluster, job, namespace, service
+=> up: cluster, job, namespace, service, !
 
 # rule Watchdog
 vector(1)
@@ -2874,7 +2874,7 @@ vector(1)
 
 # rule InfoInhibitor
 group by (namespace) (ALERTS{severity = "info"} == 1) unless on (namespace) group by (namespace) (ALERTS{alertname != "InfoInhibitor", alertstate = "firing", severity =~ "warning|critical"} == 1)
-=> ALERTS: alertname, alertstate, namespace, severity
+=> ALERTS: alertname, alertstate, namespace, severity, !
 
 # rule NodeNetworkInterfaceFlapping
 changes(node_network_up{job="node-exporter",device!~"veth.+"}[2m]) > 2
@@ -2929,15 +2929,15 @@ sum(rate(kube_state_metrics_watch_total{job="kube-state-metrics"}[5m])) by (clus
 
 # rule KubeStateMetricsShardingMismatch
 stdvar (kube_state_metrics_total_shards{job="kube-state-metrics"}) by (cluster) != 0
-=> kube_state_metrics_total_shards: cluster, job
+=> kube_state_metrics_total_shards: cluster, job, !
 
 # rule KubeStateMetricsShardsMissing
 2^max(kube_state_metrics_total_shards{job="kube-state-metrics"}) by (cluster) - 1
   -
 sum( 2 ^ max by (cluster, shard_ordinal) (kube_state_metrics_shard_ordinal{job="kube-state-metrics"}) ) by (cluster)
 != 0
-=> kube_state_metrics_shard_ordinal: cluster, job, shard_ordinal
-=> kube_state_metrics_total_shards: cluster, job
+=> kube_state_metrics_shard_ordinal: cluster, job, shard_ordinal, !
+=> kube_state_metrics_total_shards: cluster, job, !
 
 # rule KubePodCrashLooping
 max_over_time(kube_pod_container_status_waiting_reason{reason="CrashLoopBackOff", job="kube-state-metrics"}[5m]) >= 1
@@ -2959,10 +2959,10 @@ sum by (namespace, pod, job, cluster) (
 ) > 0
 unless on(namespace, pod, cluster)
 kube_pod_status_reason{job="kube-state-metrics", reason="SchedulingGated"} == 1
-=> kube_pod_owner: cluster, namespace, owner_kind, pod
+=> kube_pod_owner: cluster, namespace, owner_kind, pod, !
 => kube_pod_status_phase: cluster, job, namespace, phase, pod, *
-=> kube_pod_status_ready: cluster, condition, job, namespace, pod
-=> kube_pod_status_reason: cluster, job, namespace, pod, reason
+=> kube_pod_status_ready: cluster, condition, job, namespace, pod, !
+=> kube_pod_status_reason: cluster, job, namespace, pod, reason, !
 
 # rule KubeDeploymentGenerationMismatch
 kube_deployment_status_observed_generation{job="kube-state-metrics"}
@@ -3085,7 +3085,7 @@ time() - max by(namespace, job_name, cluster) (kube_job_status_start_time{job="k
 kube_job_status_active{job="kube-state-metrics"} > 0) > 43200
   unless on(namespace, job_name, cluster)
 max by(namespace, job_name, cluster) (kube_job_labels{job="kube-state-metrics",label_excluded_from_alerts="true"} == 1)
-=> kube_job_labels: cluster, job, job_name, label_excluded_from_alerts, namespace
+=> kube_job_labels: cluster, job, job_name, label_excluded_from_alerts, namespace, !
 => kube_job_status_active: cluster, job, job_name, namespace, *
 => kube_job_status_start_time: cluster, job, job_name, namespace, *
 
@@ -3166,8 +3166,8 @@ or
     ) > 0
   ) > 0
 )
-=> kube_node_role: cluster, job, node, role
-=> kube_node_status_allocatable: cluster, job, resource
+=> kube_node_role: cluster, job, node, role, !
+=> kube_node_status_allocatable: cluster, job, resource, !
 => namespace_cpu:kube_pod_container_resource_requests:sum: cluster
 
 # rule KubeMemoryOvercommit
@@ -3195,8 +3195,8 @@ or
     ) > 0
   ) > 0
 )
-=> kube_node_role: cluster, job, node, role
-=> kube_node_status_allocatable: cluster, job, resource
+=> kube_node_role: cluster, job, node, role, !
+=> kube_node_status_allocatable: cluster, job, resource, !
 => namespace_memory:kube_pod_container_resource_requests:sum: cluster
 
 # rule KubeCPUQuotaOvercommit
@@ -3297,8 +3297,8 @@ unless on(cluster, namespace, persistentvolumeclaim)
 kube_persistentvolumeclaim_access_mode{ access_mode="ReadOnlyMany"} == 1
 unless on(cluster, namespace, persistentvolumeclaim)
 kube_persistentvolumeclaim_labels{label_excluded_from_alerts="true"} == 1
-=> kube_persistentvolumeclaim_access_mode: access_mode, cluster, namespace, persistentvolumeclaim
-=> kube_persistentvolumeclaim_labels: cluster, label_excluded_from_alerts, namespace, persistentvolumeclaim
+=> kube_persistentvolumeclaim_access_mode: access_mode, cluster, namespace, persistentvolumeclaim, !
+=> kube_persistentvolumeclaim_labels: cluster, label_excluded_from_alerts, namespace, persistentvolumeclaim, !
 => kubelet_volume_stats_available_bytes: cluster, job, metrics_path, namespace, persistentvolumeclaim, *
 => kubelet_volume_stats_capacity_bytes: cluster, job, metrics_path, namespace, persistentvolumeclaim, *
 => kubelet_volume_stats_used_bytes: cluster, job, metrics_path, namespace, persistentvolumeclaim, *
@@ -3317,8 +3317,8 @@ unless on(cluster, namespace, persistentvolumeclaim)
 kube_persistentvolumeclaim_access_mode{ access_mode="ReadOnlyMany"} == 1
 unless on(cluster, namespace, persistentvolumeclaim)
 kube_persistentvolumeclaim_labels{label_excluded_from_alerts="true"} == 1
-=> kube_persistentvolumeclaim_access_mode: access_mode, cluster, namespace, persistentvolumeclaim
-=> kube_persistentvolumeclaim_labels: cluster, label_excluded_from_alerts, namespace, persistentvolumeclaim
+=> kube_persistentvolumeclaim_access_mode: access_mode, cluster, namespace, persistentvolumeclaim, !
+=> kube_persistentvolumeclaim_labels: cluster, label_excluded_from_alerts, namespace, persistentvolumeclaim, !
 => kubelet_volume_stats_available_bytes: cluster, job, metrics_path, namespace, persistentvolumeclaim, *
 => kubelet_volume_stats_capacity_bytes: cluster, job, metrics_path, namespace, persistentvolumeclaim, *
 => kubelet_volume_stats_used_bytes: cluster, job, metrics_path, namespace, persistentvolumeclaim, *
@@ -3335,8 +3335,8 @@ unless on(cluster, namespace, persistentvolumeclaim)
 kube_persistentvolumeclaim_access_mode{ access_mode="ReadOnlyMany"} == 1
 unless on(cluster, namespace, persistentvolumeclaim)
 kube_persistentvolumeclaim_labels{label_excluded_from_alerts="true"} == 1
-=> kube_persistentvolumeclaim_access_mode: access_mode, cluster, namespace, persistentvolumeclaim
-=> kube_persistentvolumeclaim_labels: cluster, label_excluded_from_alerts, namespace, persistentvolumeclaim
+=> kube_persistentvolumeclaim_access_mode: access_mode, cluster, namespace, persistentvolumeclaim, !
+=> kube_persistentvolumeclaim_labels: cluster, label_excluded_from_alerts, namespace, persistentvolumeclaim, !
 => kubelet_volume_stats_inodes: cluster, job, metrics_path, namespace, persistentvolumeclaim, *
 => kubelet_volume_stats_inodes_free: cluster, job, metrics_path, namespace, persistentvolumeclaim, *
 => kubelet_volume_stats_inodes_used: cluster, job, metrics_path, namespace, persistentvolumeclaim, *
@@ -3355,8 +3355,8 @@ unless on(cluster, namespace, persistentvolumeclaim)
 kube_persistentvolumeclaim_access_mode{ access_mode="ReadOnlyMany"} == 1
 unless on(cluster, namespace, persistentvolumeclaim)
 kube_persistentvolumeclaim_labels{label_excluded_from_alerts="true"} == 1
-=> kube_persistentvolumeclaim_access_mode: access_mode, cluster, namespace, persistentvolumeclaim
-=> kube_persistentvolumeclaim_labels: cluster, label_excluded_from_alerts, namespace, persistentvolumeclaim
+=> kube_persistentvolumeclaim_access_mode: access_mode, cluster, namespace, persistentvolumeclaim, !
+=> kube_persistentvolumeclaim_labels: cluster, label_excluded_from_alerts, namespace, persistentvolumeclaim, !
 => kubelet_volume_stats_inodes: cluster, job, metrics_path, namespace, persistentvolumeclaim, *
 => kubelet_volume_stats_inodes_free: cluster, job, metrics_path, namespace, persistentvolumeclaim, *
 => kubelet_volume_stats_inodes_used: cluster, job, metrics_path, namespace, persistentvolumeclaim, *
@@ -3367,7 +3367,7 @@ kube_persistentvolume_status_phase{phase=~"Failed|Pending",job="kube-state-metri
 
 # rule KubeVersionMismatch
 count by (cluster) (count by (git_version, cluster) (label_replace(kubernetes_build_info{job!~"kube-dns|coredns"},"git_version","$1","git_version","(v[0-9]*.[0-9]*).*"))) > 1
-=> kubernetes_build_info: cluster, git_version, job
+=> kubernetes_build_info: cluster, git_version, job, !
 
 # rule KubeClientErrors
 (sum(rate(rest_client_requests_total{job="apiserver",code=~"5.."}[5m])) by (cluster, instance, job, namespace)
@@ -3409,14 +3409,14 @@ histogram_quantile(0.01, sum without (namespace, service, endpoint) (rate(apiser
 and
 on(job, cluster, instance) apiserver_client_certificate_expiration_seconds_count{job="apiserver"} > 0
 => apiserver_client_certificate_expiration_seconds_bucket: cluster, endpoint, instance, job, le, namespace, service, *
-=> apiserver_client_certificate_expiration_seconds_count: cluster, instance, job
+=> apiserver_client_certificate_expiration_seconds_count: cluster, instance, job, !
 
 # rule KubeClientCertificateExpiration
 histogram_quantile(0.01, sum without (namespace, service, endpoint) (rate(apiserver_client_certificate_expiration_seconds_bucket{job="apiserver"}[5m]))) < 86400
 and
 on(job, cluster, instance) apiserver_client_certificate_expiration_seconds_count{job="apiserver"} > 0
 => apiserver_client_certificate_expiration_seconds_bucket: cluster, endpoint, instance, job, le, namespace, service, *
-=> apiserver_client_certificate_expiration_seconds_count: cluster, instance, job
+=> apiserver_client_certificate_expiration_seconds_count: cluster, instance, job, !
 
 # rule KubeAggregatedAPIErrors
 sum by(cluster, instance, name, reason)(increase(aggregator_unavailable_apiservice_total{job="apiserver"}[1m])) > 0
@@ -3424,7 +3424,7 @@ sum by(cluster, instance, name, reason)(increase(aggregator_unavailable_apiservi
 
 # rule KubeAggregatedAPIDown
 (1 - max by(name, namespace, cluster)(avg_over_time(aggregator_unavailable_apiservice{job="apiserver"}[10m]))) * 100 < 85
-=> aggregator_unavailable_apiservice: cluster, job, name, namespace
+=> aggregator_unavailable_apiservice: cluster, job, name, namespace, !
 
 # rule KubeAPIDown
 absent(up{job="apiserver"})
@@ -3443,14 +3443,14 @@ sum by(cluster) (rate(apiserver_request_terminations_total{job="apiserver"}[10m]
 kube_node_status_condition{job="kube-state-metrics",condition="Ready",status="true"} == 0
 and on (cluster, node)
 kube_node_spec_unschedulable{job="kube-state-metrics"} == 0
-=> kube_node_spec_unschedulable: cluster, job, node
+=> kube_node_spec_unschedulable: cluster, job, node, !
 => kube_node_status_condition: cluster, condition, job, node, status, *
 
 # rule KubeNodePressure
 kube_node_status_condition{job="kube-state-metrics",condition=~"(MemoryPressure|DiskPressure|PIDPressure)",status="true"} == 1
 and on (cluster, node)
 kube_node_spec_unschedulable{job="kube-state-metrics"} == 0
-=> kube_node_spec_unschedulable: cluster, job, node
+=> kube_node_spec_unschedulable: cluster, job, node, !
 => kube_node_status_condition: cluster, condition, job, node, status, *
 
 # rule KubeNodeUnreachable
@@ -3471,16 +3471,16 @@ kube_node_spec_unschedulable{job="kube-state-metrics"} == 0
 max by (cluster, node) (
   kube_node_status_capacity{job="kube-state-metrics", resource="pods"} != 1
 ) > 0.95
-=> kube_node_status_capacity: cluster, job, node, resource
-=> kubelet_node_name: cluster, instance, job, metrics_path, node
-=> kubelet_running_pods: cluster, instance, job, metrics_path
+=> kube_node_status_capacity: cluster, job, node, resource, !
+=> kubelet_node_name: cluster, instance, job, metrics_path, node, !
+=> kubelet_running_pods: cluster, instance, job, metrics_path, !
 
 # rule KubeNodeReadinessFlapping
 sum(changes(kube_node_status_condition{job="kube-state-metrics",status="true",condition="Ready"}[15m])) by (cluster, node) > 2
 and on (cluster, node)
 kube_node_spec_unschedulable{job="kube-state-metrics"} == 0
-=> kube_node_spec_unschedulable: cluster, job, node
-=> kube_node_status_condition: cluster, condition, job, node, status
+=> kube_node_spec_unschedulable: cluster, job, node, !
+=> kube_node_status_condition: cluster, condition, job, node, status, !
 
 # rule KubeNodeEviction
 sum(rate(kubelet_evictions{job="kubelet", metrics_path="/metrics"}[15m])) by(cluster, eviction_signal, instance)
@@ -3490,7 +3490,7 @@ max by (cluster, instance, node) (
 )
 > 0
 => kubelet_evictions: cluster, eviction_signal, instance, job, metrics_path
-=> kubelet_node_name: cluster, instance, job, metrics_path, node
+=> kubelet_node_name: cluster, instance, job, metrics_path, node, !
 
 # rule KubeletPlegDurationHigh
 node_quantile:kubelet_pleg_relist_duration_seconds:histogram_quantile{quantile="0.99"} >= 10
@@ -3509,8 +3509,8 @@ topk by (cluster, instance, node) (1,
   kubelet_node_name{job="kubelet", metrics_path="/metrics"}
 )
 > 60
-=> kubelet_node_name: cluster, instance, job, metrics_path, node
-=> kubelet_pod_worker_duration_seconds_bucket: cluster, instance, job, le, metrics_path, operation_type
+=> kubelet_node_name: cluster, instance, job, metrics_path, node, !
+=> kubelet_pod_worker_duration_seconds_bucket: cluster, instance, job, le, metrics_path, operation_type, !
 
 # rule KubeletClientCertificateExpiration
 kubelet_certificate_manager_client_ttl_seconds < 604800
@@ -3544,8 +3544,8 @@ up{job="kubelet", metrics_path="/metrics"} == 0
 count by (cluster) (kube_node_info{job="kube-state-metrics"})
 unless on (cluster)
 count by (cluster) (up{job="kubelet", metrics_path="/metrics"} == 1)
-=> kube_node_info: cluster, job
-=> up: cluster, job, metrics_path
+=> kube_node_info: cluster, job, !
+=> up: cluster, job, metrics_path, !
 
 # rule KubeSchedulerDown
 absent(up{job="kube-scheduler"})
@@ -3581,7 +3581,7 @@ sum by (cluster, verb, scope, le) (increase(apiserver_request_sli_duration_secon
 
 # rule cluster_verb_scope_le:apiserver_request_sli_duration_seconds_bucket:increase30d
 sum by (cluster, verb, scope, le) (avg_over_time(cluster_verb_scope_le:apiserver_request_sli_duration_seconds_bucket:increase1h[30d]) * 24 * 30)
-=> cluster_verb_scope_le:apiserver_request_sli_duration_seconds_bucket:increase1h: cluster, le, scope, verb
+=> cluster_verb_scope_le:apiserver_request_sli_duration_seconds_bucket:increase1h: cluster, le, scope, verb, !
 
 # rule cluster_verb_scope:apiserver_request_sli_duration_seconds_count:increase1h
 sum by (cluster, verb, scope) (cluster_verb_scope_le:apiserver_request_sli_duration_seconds_bucket:increase1h{le="+Inf"})
@@ -3954,7 +3954,7 @@ sum by (cluster, namespace, pod, container) (
   1, max by(cluster, namespace, pod, node) (kube_pod_info{node!=""})
 )
 => container_cpu_usage_seconds_total: cluster, container, image, job, metrics_path, namespace, pod
-=> kube_pod_info: cluster, namespace, node, pod
+=> kube_pod_info: cluster, namespace, node, pod, !
 
 # rule node_namespace_pod_container:container_cpu_usage_seconds_total:sum_irate
 sum by (cluster, namespace, pod, container) (
@@ -3963,7 +3963,7 @@ sum by (cluster, namespace, pod, container) (
   1, max by(cluster, namespace, pod, node) (kube_pod_info{node!=""})
 )
 => container_cpu_usage_seconds_total: cluster, container, image, job, metrics_path, namespace, pod
-=> kube_pod_info: cluster, namespace, node, pod
+=> kube_pod_info: cluster, namespace, node, pod, !
 
 # rule node_namespace_pod_container:container_memory_working_set_bytes
 container_memory_working_set_bytes{job="kubelet", metrics_path="/metrics/cadvisor", image!=""}
@@ -3971,7 +3971,7 @@ container_memory_working_set_bytes{job="kubelet", metrics_path="/metrics/cadviso
   max by(cluster, namespace, pod, node) (kube_pod_info{node!=""})
 )
 => container_memory_working_set_bytes: cluster, image, job, metrics_path, namespace, pod, *
-=> kube_pod_info: cluster, namespace, node, pod
+=> kube_pod_info: cluster, namespace, node, pod, !
 
 # rule node_namespace_pod_container:container_memory_rss
 container_memory_rss{job="kubelet", metrics_path="/metrics/cadvisor", image!=""}
@@ -3979,7 +3979,7 @@ container_memory_rss{job="kubelet", metrics_path="/metrics/cadvisor", image!=""}
   max by(cluster, namespace, pod, node) (kube_pod_info{node!=""})
 )
 => container_memory_rss: cluster, image, job, metrics_path, namespace, pod, *
-=> kube_pod_info: cluster, namespace, node, pod
+=> kube_pod_info: cluster, namespace, node, pod, !
 
 # rule node_namespace_pod_container:container_memory_cache
 container_memory_cache{job="kubelet", metrics_path="/metrics/cadvisor", image!=""}
@@ -3987,7 +3987,7 @@ container_memory_cache{job="kubelet", metrics_path="/metrics/cadvisor", image!="
   max by(cluster, namespace, pod, node) (kube_pod_info{node!=""})
 )
 => container_memory_cache: cluster, image, job, metrics_path, namespace, pod, *
-=> kube_pod_info: cluster, namespace, node, pod
+=> kube_pod_info: cluster, namespace, node, pod, !
 
 # rule node_namespace_pod_container:container_memory_swap
 container_memory_swap{job="kubelet", metrics_path="/metrics/cadvisor", image!=""}
@@ -3995,7 +3995,7 @@ container_memory_swap{job="kubelet", metrics_path="/metrics/cadvisor", image!=""
   max by(cluster, namespace, pod, node) (kube_pod_info{node!=""})
 )
 => container_memory_swap: cluster, image, job, metrics_path, namespace, pod, *
-=> kube_pod_info: cluster, namespace, node, pod
+=> kube_pod_info: cluster, namespace, node, pod, !
 
 # rule cluster:namespace:pod_memory:active:kube_pod_container_resource_requests
 kube_pod_container_resource_requests{resource="memory",job="kube-state-metrics"}  * on (namespace, pod, cluster)
@@ -4003,7 +4003,7 @@ group_left() max by (namespace, pod, cluster) (
   (kube_pod_status_phase{phase=~"Pending|Running"} == 1)
 )
 => kube_pod_container_resource_requests: cluster, job, namespace, pod, resource, *
-=> kube_pod_status_phase: cluster, namespace, phase, pod
+=> kube_pod_status_phase: cluster, namespace, phase, pod, !
 
 # rule namespace_memory:kube_pod_container_resource_requests:sum
 sum by (namespace, cluster) (
@@ -4015,8 +4015,8 @@ sum by (namespace, cluster) (
         )
     )
 )
-=> kube_pod_container_resource_requests: cluster, container, job, namespace, pod, resource
-=> kube_pod_status_phase: cluster, namespace, phase, pod
+=> kube_pod_container_resource_requests: cluster, container, job, namespace, pod, resource, !
+=> kube_pod_status_phase: cluster, namespace, phase, pod, !
 
 # rule cluster:namespace:pod_cpu:active:kube_pod_container_resource_requests
 kube_pod_container_resource_requests{resource="cpu",job="kube-state-metrics"}  * on (namespace, pod, cluster)
@@ -4024,7 +4024,7 @@ group_left() max by (namespace, pod, cluster) (
   (kube_pod_status_phase{phase=~"Pending|Running"} == 1)
 )
 => kube_pod_container_resource_requests: cluster, job, namespace, pod, resource, *
-=> kube_pod_status_phase: cluster, namespace, phase, pod
+=> kube_pod_status_phase: cluster, namespace, phase, pod, !
 
 # rule namespace_cpu:kube_pod_container_resource_requests:sum
 sum by (namespace, cluster) (
@@ -4036,8 +4036,8 @@ sum by (namespace, cluster) (
         )
     )
 )
-=> kube_pod_container_resource_requests: cluster, container, job, namespace, pod, resource
-=> kube_pod_status_phase: cluster, namespace, phase, pod
+=> kube_pod_container_resource_requests: cluster, container, job, namespace, pod, resource, !
+=> kube_pod_status_phase: cluster, namespace, phase, pod, !
 
 # rule cluster:namespace:pod_memory:active:kube_pod_container_resource_limits
 kube_pod_container_resource_limits{resource="memory",job="kube-state-metrics"}  * on (namespace, pod, cluster)
@@ -4045,7 +4045,7 @@ group_left() max by (namespace, pod, cluster) (
   (kube_pod_status_phase{phase=~"Pending|Running"} == 1)
 )
 => kube_pod_container_resource_limits: cluster, job, namespace, pod, resource, *
-=> kube_pod_status_phase: cluster, namespace, phase, pod
+=> kube_pod_status_phase: cluster, namespace, phase, pod, !
 
 # rule namespace_memory:kube_pod_container_resource_limits:sum
 sum by (namespace, cluster) (
@@ -4057,8 +4057,8 @@ sum by (namespace, cluster) (
         )
     )
 )
-=> kube_pod_container_resource_limits: cluster, container, job, namespace, pod, resource
-=> kube_pod_status_phase: cluster, namespace, phase, pod
+=> kube_pod_container_resource_limits: cluster, container, job, namespace, pod, resource, !
+=> kube_pod_status_phase: cluster, namespace, phase, pod, !
 
 # rule cluster:namespace:pod_cpu:active:kube_pod_container_resource_limits
 kube_pod_container_resource_limits{resource="cpu",job="kube-state-metrics"}  * on (namespace, pod, cluster)
@@ -4066,7 +4066,7 @@ group_left() max by (namespace, pod, cluster) (
   (kube_pod_status_phase{phase=~"Pending|Running"} == 1)
 )
 => kube_pod_container_resource_limits: cluster, job, namespace, pod, resource, *
-=> kube_pod_status_phase: cluster, namespace, phase, pod
+=> kube_pod_status_phase: cluster, namespace, phase, pod, !
 
 # rule namespace_cpu:kube_pod_container_resource_limits:sum
 sum by (namespace, cluster) (
@@ -4078,8 +4078,8 @@ sum by (namespace, cluster) (
         )
     )
 )
-=> kube_pod_container_resource_limits: cluster, container, job, namespace, pod, resource
-=> kube_pod_status_phase: cluster, namespace, phase, pod
+=> kube_pod_container_resource_limits: cluster, container, job, namespace, pod, resource, !
+=> kube_pod_status_phase: cluster, namespace, phase, pod, !
 
 # rule namespace_workload_pod:kube_pod_owner:relabel
 max by (cluster, namespace, workload, pod) (
@@ -4095,8 +4095,8 @@ max by (cluster, namespace, workload, pod) (
     "workload", "$1", "replicaset", "(.*)"
   )
 )
-=> kube_pod_owner: cluster, job, namespace, owner_kind, owner_name, pod, replicaset, workload
-=> kube_replicaset_owner: cluster, job, namespace, owner_kind, owner_name, replicaset
+=> kube_pod_owner: cluster, job, namespace, owner_kind, owner_name, pod, replicaset, workload, !
+=> kube_replicaset_owner: cluster, job, namespace, owner_kind, owner_name, replicaset, !
 
 # rule namespace_workload_pod:kube_pod_owner:relabel
 max by (cluster, namespace, workload, pod) (
@@ -4112,8 +4112,8 @@ max by (cluster, namespace, workload, pod) (
     "workload", "$1", "owner_name", "(.*)"
   )
 )
-=> kube_pod_owner: cluster, job, namespace, owner_kind, owner_name, pod, replicaset, workload
-=> kube_replicaset_owner: cluster, job, namespace, owner_kind, owner_name, replicaset
+=> kube_pod_owner: cluster, job, namespace, owner_kind, owner_name, pod, replicaset, workload, !
+=> kube_replicaset_owner: cluster, job, namespace, owner_kind, owner_name, replicaset, !
 
 # rule namespace_workload_pod:kube_pod_owner:relabel
 max by (cluster, namespace, workload, pod) (
@@ -4122,7 +4122,7 @@ max by (cluster, namespace, workload, pod) (
     "workload", "$1", "owner_name", "(.*)"
   )
 )
-=> kube_pod_owner: cluster, job, namespace, owner_kind, owner_name, pod, workload
+=> kube_pod_owner: cluster, job, namespace, owner_kind, owner_name, pod, workload, !
 
 # rule namespace_workload_pod:kube_pod_owner:relabel
 max by (cluster, namespace, workload, pod) (
@@ -4130,7 +4130,7 @@ max by (cluster, namespace, workload, pod) (
     kube_pod_owner{job="kube-state-metrics", owner_kind="StatefulSet"},
   "workload", "$1", "owner_name", "(.*)")
 )
-=> kube_pod_owner: cluster, job, namespace, owner_kind, owner_name, pod, workload
+=> kube_pod_owner: cluster, job, namespace, owner_kind, owner_name, pod, workload, !
 
 # rule namespace_workload_pod:kube_pod_owner:relabel
 group by (cluster, namespace, workload, pod) (
@@ -4155,7 +4155,7 @@ max by (cluster, namespace, workload, pod) (
     kube_pod_owner{job="kube-state-metrics", owner_kind="", owner_name=""},
   "workload", "$1", "pod", "(.+)")
 )
-=> kube_pod_owner: cluster, job, namespace, owner_kind, owner_name, pod, workload
+=> kube_pod_owner: cluster, job, namespace, owner_kind, owner_name, pod, workload, !
 
 # rule namespace_workload_pod:kube_pod_owner:relabel
 max by (cluster, namespace, workload, pod) (
@@ -4163,7 +4163,7 @@ max by (cluster, namespace, workload, pod) (
     kube_pod_owner{job="kube-state-metrics", owner_kind="Node"},
   "workload", "$1", "pod", "(.+)")
 )
-=> kube_pod_owner: cluster, job, namespace, owner_kind, pod, workload
+=> kube_pod_owner: cluster, job, namespace, owner_kind, pod, workload, !
 
 # rule namespace_workload_pod:kube_pod_owner:relabel
 group by (cluster, namespace, workload, workload_type, pod) (
@@ -4248,7 +4248,7 @@ topk by(cluster, namespace, pod) (1,
   max by (cluster, node, namespace, pod) (
     label_replace(kube_pod_info{job="kube-state-metrics",node!=""}, "pod", "$1", "pod", "(.*)")
 ))
-=> kube_pod_info: cluster, job, namespace, node, pod
+=> kube_pod_info: cluster, job, namespace, node, pod, !
 
 # rule node:node_num_cpu:sum
 count by (cluster, node) (
@@ -4256,8 +4256,8 @@ count by (cluster, node) (
   * on (cluster, namespace, pod) group_left(node)
   topk by(cluster, namespace, pod) (1, node_namespace_pod:kube_pod_info:)
 )
-=> node_cpu_seconds_total: cluster, job, mode, namespace, pod
-=> node_namespace_pod:kube_pod_info:: cluster, namespace, node, pod
+=> node_cpu_seconds_total: cluster, job, mode, namespace, pod, !
+=> node_namespace_pod:kube_pod_info:: cluster, namespace, node, pod, !
 
 # rule :node_memory_MemAvailable_bytes:sum
 sum(
@@ -4287,7 +4287,7 @@ avg by (cluster, node) (
 avg by (cluster) (
   node:node_cpu_utilization:ratio_rate5m
 )
-=> node:node_cpu_utilization:ratio_rate5m: cluster
+=> node:node_cpu_utilization:ratio_rate5m: cluster, !
 
 # rule node_quantile:kubelet_pleg_relist_duration_seconds:histogram_quantile
 histogram_quantile(
@@ -4296,7 +4296,7 @@ histogram_quantile(
   * on(cluster, instance) group_left (node)
   max by (cluster, instance, node) (kubelet_node_name{job="kubelet", metrics_path="/metrics"})
 )
-=> kubelet_node_name: cluster, instance, job, metrics_path, node
+=> kubelet_node_name: cluster, instance, job, metrics_path, node, !
 => kubelet_pleg_relist_duration_seconds_bucket: cluster, instance, job, le, metrics_path
 
 # rule node_quantile:kubelet_pleg_relist_duration_seconds:histogram_quantile
@@ -4306,7 +4306,7 @@ histogram_quantile(
   * on(cluster, instance) group_left (node)
   max by (cluster, instance, node) (kubelet_node_name{job="kubelet", metrics_path="/metrics"})
 )
-=> kubelet_node_name: cluster, instance, job, metrics_path, node
+=> kubelet_node_name: cluster, instance, job, metrics_path, node, !
 => kubelet_pleg_relist_duration_seconds_bucket: cluster, instance, job, le, metrics_path
 
 # rule node_quantile:kubelet_pleg_relist_duration_seconds:histogram_quantile
@@ -4316,7 +4316,7 @@ histogram_quantile(
   * on(cluster, instance) group_left (node)
   max by (cluster, instance, node) (kubelet_node_name{job="kubelet", metrics_path="/metrics"})
 )
-=> kubelet_node_name: cluster, instance, job, metrics_path, node
+=> kubelet_node_name: cluster, instance, job, metrics_path, node, !
 => kubelet_pleg_relist_duration_seconds_bucket: cluster, instance, job, le, metrics_path
 
 # rule NodeFilesystemSpaceFillingUp
@@ -4798,7 +4798,7 @@ rate(prometheus_operator_node_address_lookup_errors_total{job="prometheus-operat
 
 # rule PrometheusOperatorNotReady
 min by (cluster,controller,namespace) (max_over_time(prometheus_operator_ready{job="prometheus-operator",namespace="monitoring"}[5m]) == 0)
-=> prometheus_operator_ready: cluster, controller, job, namespace
+=> prometheus_operator_ready: cluster, controller, job, namespace, !
 
 # rule PrometheusOperatorRejectedResources
 min_over_time(prometheus_operator_managed_resources{state="rejected",job="prometheus-operator",namespace="monitoring"}[5m]) > 0

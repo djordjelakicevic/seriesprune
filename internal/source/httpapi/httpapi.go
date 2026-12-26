@@ -17,6 +17,10 @@ import (
 // requestTimeout limits a single request, including reading the response.
 const requestTimeout = 30 * time.Second
 
+// UserAgent is the name we give with every request. Mimir writes it to its
+// query log, where package querylog uses it to leave out our own queries.
+const UserAgent = "seriesprune"
+
 // Client reads from one HTTP API.
 type Client struct {
 	base   *url.URL
@@ -86,6 +90,7 @@ func (c *Client) Get(ctx context.Context, path string, query url.Values) ([]byte
 		return nil, err
 	}
 	req.Header = c.header.Clone()
+	req.Header.Set("User-Agent", UserAgent)
 
 	resp, err := c.http.Do(req)
 	if err != nil {
