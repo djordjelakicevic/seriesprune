@@ -8,6 +8,9 @@ package recommend
 import (
 	"cmp"
 	"context"
+	"encoding/json"
+	"fmt"
+	"io"
 	"maps"
 	"slices"
 	"strings"
@@ -99,6 +102,7 @@ type LabelDrop struct {
 	Labels  []string `json:"labels"` // the labels to remove
 	Before  int      `json:"series_before"`
 	After   int      `json:"series_after"`
+	Reason  string   `json:"reason,omitempty"` // why this is not a recommendation
 
 	// The evidence: what the queries need, and which queries these are.
 	Needed  []string       `json:"needed_labels"`
@@ -289,4 +293,15 @@ func notNil[T any](list []T) []T {
 		return []T{}
 	}
 	return list
+}
+
+// Read reads a report that was written as JSON.
+func Read(in io.Reader) (Report, error) {
+	decoder := json.NewDecoder(in)
+	decoder.DisallowUnknownFields() // finds typing errors, and files that are no report
+	var r Report
+	if err := decoder.Decode(&r); err != nil {
+		return Report{}, fmt.Errorf("this is not a report made with \"recommend --format json\": %w", err)
+	}
+	return r, nil
 }
