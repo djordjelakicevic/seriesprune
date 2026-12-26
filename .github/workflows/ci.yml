@@ -40,6 +40,8 @@ jobs:
         run: make tidy
       - name: Unit + golden tests
         run: make test
+      - name: Generated config works in a real OpenTelemetry Collector
+        run: make test-collector
       - name: Build
         run: make build
 
