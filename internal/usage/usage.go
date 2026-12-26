@@ -24,8 +24,8 @@ const (
 
 // Source is one user of a metric: the evidence that it is needed.
 type Source struct {
-	Kind Kind
-	Name string
+	Kind Kind   `json:"kind"`
+	Name string `json:"name"`
 }
 
 // Metric is the combined use of one metric, or of one name pattern.
@@ -35,7 +35,12 @@ type Metric struct {
 	Unnamed   bool     // Name is a pattern that fits practically every metric
 	Labels    []string // labels that are named somewhere, sorted
 	AllLabels bool     // some query needs every label
-	Sources   []Source // sorted, without duplicates
+
+	// EachSeries: some query looks at single series, so adding series together
+	// would change its result (see promql.Selector).
+	EachSeries bool
+
+	Sources []Source // sorted, without duplicates
 
 	// What the query log says. Runs counts queries that are in a dashboard,
 	// rule or alert; Others counts the rest, such as queries typed by hand.
@@ -69,6 +74,7 @@ type entry struct {
 	selector     promql.Selector // says which metrics a pattern fits
 	labels       map[string]bool
 	allLabels    bool
+	eachSeries   bool
 	sources      map[Source]bool
 	runs, others Logged
 }
@@ -82,6 +88,7 @@ func (e *entry) merge(other *entry) {
 	maps.Copy(e.labels, other.labels)
 	maps.Copy(e.sources, other.sources)
 	e.allLabels = e.allLabels || other.allLabels
+	e.eachSeries = e.eachSeries || other.eachSeries
 	e.runs.add(other.runs)
 	e.others.add(other.others)
 }
@@ -123,6 +130,7 @@ func (m *Model) entry(s promql.Selector) *entry {
 		e.labels[label] = true
 	}
 	e.allLabels = e.allLabels || s.AllLabels
+	e.eachSeries = e.eachSeries || s.EachSeries
 	return e
 }
 
@@ -166,11 +174,12 @@ func (m *Model) Metrics(existing []string) []Metric {
 	for _, name := range slices.Sorted(maps.Keys(result)) {
 		e := result[name]
 		metrics = append(metrics, Metric{
-			Name:      name,
-			Pattern:   e.selector.Metric == "",
-			Unnamed:   e.selector.Unnamed(),
-			Labels:    slices.Sorted(maps.Keys(e.labels)),
-			AllLabels: e.allLabels,
+			Name:       name,
+			Pattern:    e.selector.Metric == "",
+			Unnamed:    e.selector.Unnamed(),
+			Labels:     slices.Sorted(maps.Keys(e.labels)),
+			AllLabels:  e.allLabels,
+			EachSeries: e.eachSeries,
 			Sources: slices.SortedFunc(maps.Keys(e.sources), func(a, b Source) int {
 				return strings.Compare(string(a.Kind)+a.Name, string(b.Kind)+b.Name)
 			}),
