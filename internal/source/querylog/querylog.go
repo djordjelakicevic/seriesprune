@@ -87,7 +87,9 @@ func (c *Client) Read(ctx context.Context, selector, mimirTenant string, start, 
 //
 //	<status> <path> <the query, or else the whole original line>
 func logQL(selector, mimirTenant string) string {
-	expr := selector + ` |= "query stats" | logfmt user, path, status, param_query`
+	expr := selector + ` |= "query stats" | logfmt user, user_agent, path, status, param_query`
+	// Queries that seriesprune ran itself, to count series, are not use.
+	expr += " | user_agent!~" + strconv.Quote(httpapi.UserAgent+".*")
 	if mimirTenant != "" {
 		// A query over several tenants has all their names, separated by "|".
 		tenant := `(.*\|)?` + regexp.QuoteMeta(mimirTenant) + `(\|.*)?`

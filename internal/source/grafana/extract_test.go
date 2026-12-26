@@ -33,7 +33,7 @@ func TestExtract(t *testing.T) {
 			[]Query{{"P", "up"}}},
 
 		{"variable, stored twice", `{"templating":{"list":[{"name":"i","type":"query","definition":"label_values(up{a=\"b,c\"}, instance)","query":{"query":"label_values(up{a=\"b,c\"}, instance)","refId":"A"}}]}}`,
-			[]Query{{"variable", `count by (instance) (up{a="b,c"})`}}},
+			[]Query{{"variable", `group by (instance) (up{a="b,c"})`}}},
 		{"variable from a query result", `{"templating":{"list":[{"name":"i","query":"query_result(topk(5, up))"}]}}`,
 			[]Query{{"variable", "topk(5, up)"}}},
 		{"variable without a metric", `{"templating":{"list":[{"name":"i","query":"label_values(job)"}]}}`, nil},
@@ -49,6 +49,20 @@ func TestExtract(t *testing.T) {
 				t.Errorf("queries = %q, want %q", got, tt.want)
 			}
 		})
+	}
+}
+
+func TestExtractLabels(t *testing.T) {
+	var dashboard any
+	err := json.Unmarshal([]byte(`{"templating":{"list":[
+		{"name":"a","query":"label_values(job)","definition":"label_values(job)"},
+		{"name":"b","query":"label_values(up, pod)"},
+		{"name":"c","datasource":{"type":"loki"},"query":"label_values(app)"}]}}`), &dashboard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := extract(dashboard).labels; !slices.Equal(got, []string{"job"}) {
+		t.Errorf("labels = %q, want job", got)
 	}
 }
 

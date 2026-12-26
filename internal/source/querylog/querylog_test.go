@@ -91,7 +91,7 @@ func TestReadManyLines(t *testing.T) {
 }
 
 func TestLogQL(t *testing.T) {
-	want := `{app="mimir"} |= "query stats" | logfmt user, path, status, param_query` +
+	want := `{app="mimir"} |= "query stats" | logfmt user, user_agent, path, status, param_query | user_agent!~"seriesprune.*"` +
 		` | user=~"(.*\\|)?team\\.a(\\|.*)?"` +
 		` | line_format "{{.status}} {{.path}} {{if .param_query}}{{.param_query}}{{else}}{{__line__}}{{end}}" | keep none`
 	if got := logQL(`{app="mimir"}`, "team.a"); got != want {

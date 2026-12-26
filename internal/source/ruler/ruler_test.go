@@ -29,7 +29,7 @@ a:
 		wantErr    bool
 	}{
 		{name: "two namespaces", body: twoNamespaces, status: 200, want: []Rule{
-			{Namespace: "a", Group: "g1", Name: "job:up:sum", Expr: "sum by (job) (up)"},
+			{Namespace: "a", Group: "g1", Name: "job:up:sum", Expr: "sum by (job) (up)", Records: true},
 			{Namespace: "b", Group: "g2", Name: "Down", Expr: "up == 0"},
 		}},
 		{name: "no rules", body: "{}\n", status: 200},

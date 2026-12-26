@@ -32,6 +32,9 @@ func TestGet(t *testing.T) {
 		if got := r.Header.Get("Authorization"); got != "Bearer "+token {
 			t.Errorf("Authorization = %q", got)
 		}
+		if got := r.Header.Get("User-Agent"); got != UserAgent {
+			t.Errorf("User-Agent = %q", got)
+		}
 		switch r.URL.Path {
 		case "/prefix/ok":
 			_, _ = w.Write([]byte(`{"a":1}`))

@@ -18,6 +18,7 @@ type Rule struct {
 	Group     string
 	Name      string // the recorded metric, or the name of the alert
 	Expr      string // PromQL
+	Records   bool   // a recording rule: its result is stored as the metric Name
 }
 
 // Client reads rules from one Mimir tenant.
@@ -67,6 +68,7 @@ func (c *Client) Rules(ctx context.Context) ([]Rule, error) {
 					Group:     group.Name,
 					Name:      r.Record + r.Alert, // only one of them is set
 					Expr:      r.Expr,
+					Records:   r.Record != "",
 				})
 			}
 		}
