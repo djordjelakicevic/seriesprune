@@ -52,7 +52,7 @@ func TestRootCommand(t *testing.T) {
 }
 
 func TestNotImplementedCommands(t *testing.T) {
-	for _, name := range []string{"recommend", "generate"} {
+	for _, name := range []string{"generate"} {
 		t.Run(name, func(t *testing.T) {
 			if _, err := runCLI(name); !errors.Is(err, errNotImplemented) {
 				t.Errorf("run(%q) error = %v, want errNotImplemented", name, err)

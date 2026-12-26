@@ -29,7 +29,7 @@ It is read-only: it never writes to Grafana, Mimir, Prometheus or Loki.`,
 
 	root.AddCommand(
 		analyzeCommand(),
-		notImplemented("recommend", "Recommend metrics and labels to drop"),
+		recommendCommand(),
 		notImplemented("generate", "Generate config that applies the recommendations"),
 	)
 	return root
