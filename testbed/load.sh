@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Fill the testbed with public example data: the kube-prometheus dashboards go
-# to Grafana, its rules to Mimir. Also creates the read-only Grafana token that
+# to Grafana, its rules to Mimir. Also adds an example alert to Grafana, runs a
+# query that no dashboard or rule contains, and creates the read-only Grafana token that
 # seriesprune uses. Safe to re-run.
 set -euo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
@@ -42,8 +43,12 @@ for name in "${RULES[@]}"; do
     done
 done
 
+log "a query by hand, for the query log"
+curl -sS --fail-with-body -o /dev/null -G -H "X-Scope-OrgID: $TENANT" \
+  --data-urlencode 'query=topk(3, sum by (user) (cortex_ingester_active_series))' \
+  "http://localhost:$PORT/prometheus/api/v1/query"
+
 # A service account is a Grafana user for programs. Viewer can only read.
-log "read-only Grafana token -> $GRAFANA_TOKEN_FILE"
 GRAFANA_PORT=18082
 forward grafana grafana "$GRAFANA_PORT" 80
 password="$(kubectl -n grafana get secret grafana -o jsonpath='{.data.admin-password}' | base64 -d)"
@@ -51,6 +56,23 @@ api() { # method path [json]; the password goes through stdin, not the command l
   curl -sS --fail-with-body -K - -X "$1" -H "Content-Type: application/json" ${3:+--data "$3"} \
     "http://localhost:$GRAFANA_PORT/api/$2" <<<"user = \"admin:$password\""
 }
+log "example alert -> Grafana"
+if ! api GET folders/examples >/dev/null 2>&1; then
+  api POST folders '{"uid":"examples","title":"Examples"}' >/dev/null
+fi
+if ! api GET v1/provisioning/alert-rules/example-requests >/dev/null 2>&1; then
+  api POST v1/provisioning/alert-rules '{
+    "uid": "example-requests", "title": "Mimir gets no requests", "folderUID": "examples",
+    "ruleGroup": "examples", "for": "5m", "noDataState": "NoData", "execErrState": "Error", "condition": "B",
+    "data": [
+      {"refId": "A", "datasourceUid": "mimir", "relativeTimeRange": {"from": 600, "to": 0},
+       "model": {"refId": "A", "instant": true, "expr": "sum by (route) (rate(cortex_request_duration_seconds_count[5m]))"}},
+      {"refId": "B", "datasourceUid": "__expr__",
+       "model": {"refId": "B", "type": "threshold", "expression": "A", "conditions": [{"evaluator": {"type": "lt", "params": [0.001]}}]}}
+    ]}' >/dev/null
+fi
+
+log "read-only Grafana token -> $GRAFANA_TOKEN_FILE"
 field() { python3 -I -c 'import json,sys; print(json.load(sys.stdin)[sys.argv[1]])' "$1"; }
 api GET "serviceaccounts/search?query=seriesprune" |
   python3 -I -c 'import json,sys; [print(a["id"]) for a in json.load(sys.stdin)["serviceAccounts"]]' |

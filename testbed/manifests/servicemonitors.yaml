@@ -1,6 +1,6 @@
-# What the Target Allocator scrapes. Each backend's own /metrics gives the
-# testbed real, varied series to analyze from day one (avalanche and
-# kube-state-metrics come later).
+# What the Target Allocator scrapes. Mimir's own metrics are
+# real, varied series to analyze. kube-state-metrics and node-exporter bring
+# their own ServiceMonitors (testbed/values), the kubelet is in otel-collectors.yaml.
 apiVersion: monitoring.coreos.com/v1
 kind: ServiceMonitor
 metadata:

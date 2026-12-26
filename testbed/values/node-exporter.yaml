@@ -1,0 +1,18 @@
+# node-exporter: metrics about the computer (CPU, memory, disks, network).
+# Testbed only. In kind, that is the computer the testbed runs on.
+fullnameOverride: node-exporter
+nameOverride: node-exporter # becomes the job label the dashboards expect
+
+prometheus:
+  monitor:
+    enabled: true
+    relabelings:
+      - sourceLabels: [__meta_kubernetes_pod_node_name]
+        targetLabel: instance
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 128Mi

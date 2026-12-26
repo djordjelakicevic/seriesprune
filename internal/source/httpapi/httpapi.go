@@ -1,5 +1,5 @@
 // Package httpapi is the small HTTP client shared by the packages that read
-// from Grafana and Mimir. It can only send GET requests, which is how
+// from Grafana, Mimir and Loki. It can only send GET requests, which is how
 // seriesprune guarantees that it never changes the systems it reads.
 package httpapi
 
@@ -56,6 +56,26 @@ func Bearer(token string) http.Header {
 	return header
 }
 
+// Header returns the headers for Mimir and Loki: a bearer token and a tenant.
+// Either may be empty.
+func Header(token, tenant string) http.Header {
+	header := Bearer(token)
+	if tenant != "" {
+		header.Set("X-Scope-OrgID", tenant)
+	}
+	return header
+}
+
+// StatusError is an answer with a status other than 200 OK.
+type StatusError struct {
+	Path string
+	Code int
+}
+
+func (e StatusError) Error() string {
+	return fmt.Sprintf("GET %s: %d %s%s", e.Path, e.Code, http.StatusText(e.Code), hint(e.Code))
+}
+
 // Get requests a path below the base URL and returns the response body.
 func (c *Client) Get(ctx context.Context, path string, query url.Values) ([]byte, error) {
 	target := c.base.JoinPath(path)
@@ -74,7 +94,7 @@ func (c *Client) Get(ctx context.Context, path string, query url.Values) ([]byte
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("GET %s: %s%s", target.Path, resp.Status, hint(resp.StatusCode))
+		return nil, StatusError{Path: target.Path, Code: resp.StatusCode}
 	}
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {

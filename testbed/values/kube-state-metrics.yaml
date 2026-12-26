@@ -1,0 +1,15 @@
+# kube-state-metrics: metrics about Kubernetes objects (pods, deployments, ...).
+# Testbed only.
+prometheus:
+  monitor:
+    enabled: true
+    # Keep the namespace and pod a metric is about, instead of overwriting them
+    # with the namespace and pod of kube-state-metrics itself.
+    honorLabels: true
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    memory: 256Mi

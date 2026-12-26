@@ -54,13 +54,18 @@ kubectl -n mimir rollout status statefulset/mimir --timeout=5m
 helm_install loki loki "$CHART_LOKI" loki.yaml
 helm_install grafana grafana "$CHART_GRAFANA" grafana.yaml
 
-# 5. Collectors + what they scrape ---------------------------------------------
+# 5. Metrics about the cluster and this computer --------------------------------
+helm_install kube-state-metrics monitoring "$CHART_KUBE_STATE_METRICS" kube-state-metrics.yaml
+helm_install node-exporter monitoring "$CHART_NODE_EXPORTER" node-exporter.yaml
+
+# 6. Collectors + what they scrape ---------------------------------------------
 log "otel collectors (agent DaemonSet + Target Allocator, gateway)"
 render "$TESTBED_DIR/manifests/otel-collectors.yaml" | kubectl apply -f -
 kubectl apply -f "$TESTBED_DIR/manifests/servicemonitors.yaml"
+render "$TESTBED_DIR/manifests/logs-collector.yaml" | kubectl apply -f -
 
 # The operator creates these asynchronously; wait for them to exist, then be ready.
-for obj in deployment/gateway-collector deployment/agent-targetallocator daemonset/agent-collector; do
+for obj in deployment/gateway-collector deployment/agent-targetallocator daemonset/agent-collector daemonset/logs-collector; do
   for _ in $(seq 60); do kubectl -n otel get "$obj" >/dev/null 2>&1 && break; sleep 2; done
   kubectl -n otel rollout status "$obj" --timeout=5m
 done

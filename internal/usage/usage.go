@@ -6,6 +6,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/djordjelakicevic/seriesprune/internal/promql"
 )
@@ -17,6 +18,7 @@ type Kind string
 const (
 	Dashboard Kind = "dashboard"
 	Rule      Kind = "rule"
+	Alert     Kind = "Grafana alert"
 	Query     Kind = "query"
 )
 
@@ -32,6 +34,13 @@ type Metric struct {
 	Labels    []string // labels that are named somewhere, sorted
 	AllLabels bool     // some query needs every label
 	Sources   []Source // sorted, without duplicates
+	Logged    Logged   // use found in the query log
+}
+
+// Logged says how often a metric was queried according to the query log.
+type Logged struct {
+	Count int
+	Last  time.Time
 }
 
 // Model collects use. The zero value is ready to use.
@@ -43,26 +52,43 @@ type entry struct {
 	labels    map[string]bool
 	allLabels bool
 	sources   map[Source]bool
+	logged    Logged
 }
 
 // Add records that source uses the given selectors.
 func (m *Model) Add(source Source, selectors []promql.Selector) {
+	for _, s := range selectors {
+		m.entry(s).sources[source] = true
+	}
+}
+
+// AddLogged records that a query with the given selectors is in the query log.
+func (m *Model) AddLogged(logged Logged, selectors []promql.Selector) {
+	for _, s := range selectors {
+		e := m.entry(s)
+		e.logged.Count += logged.Count
+		if logged.Last.After(e.logged.Last) {
+			e.logged.Last = logged.Last
+		}
+	}
+}
+
+// entry returns the entry for the metric s selects, after adding its labels.
+func (m *Model) entry(s promql.Selector) *entry {
 	if m.metrics == nil {
 		m.metrics = map[string]*entry{}
 	}
-	for _, s := range selectors {
-		name := s.Metric + s.Pattern // only one of them is set
-		e := m.metrics[name]
-		if e == nil {
-			e = &entry{labels: map[string]bool{}, sources: map[Source]bool{}}
-			m.metrics[name] = e
-		}
-		for _, label := range s.Labels {
-			e.labels[label] = true
-		}
-		e.allLabels = e.allLabels || s.AllLabels
-		e.sources[source] = true
+	name := s.Metric + s.Pattern // only one of them is set
+	e := m.metrics[name]
+	if e == nil {
+		e = &entry{labels: map[string]bool{}, sources: map[Source]bool{}}
+		m.metrics[name] = e
 	}
+	for _, label := range s.Labels {
+		e.labels[label] = true
+	}
+	e.allLabels = e.allLabels || s.AllLabels
+	return e
 }
 
 // Metrics returns everything recorded so far, sorted by name.
@@ -77,6 +103,7 @@ func (m *Model) Metrics() []Metric {
 			Sources: slices.SortedFunc(maps.Keys(e.sources), func(a, b Source) int {
 				return strings.Compare(string(a.Kind)+a.Name, string(b.Kind)+b.Name)
 			}),
+			Logged: e.logged,
 		})
 	}
 	return metrics
