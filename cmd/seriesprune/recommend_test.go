@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -139,5 +140,20 @@ func TestRecommendBadFlags(t *testing.T) {
 		if _, err := runCLI(append([]string{"recommend"}, tt.args...)...); err == nil || !strings.Contains(err.Error(), tt.wantErr) {
 			t.Errorf("%v: error = %v, want it to mention %s", tt.args, err, tt.wantErr)
 		}
+	}
+}
+
+func TestRecommendFlagCompletion(t *testing.T) {
+	var out bytes.Buffer
+	cmd := recommendCommand()
+	cmd.SetOut(&out)
+	cmd.SetArgs([]string{"__complete", "--format", ""})
+	if err := cmd.Execute(); err != nil {
+		t.Fatal(err)
+	}
+	got := strings.Split(strings.TrimSpace(out.String()), "\n")
+	want := []string{"markdown", "json", ":4"}
+	if !slices.Equal(got, want) {
+		t.Errorf("got: %v, want: %v", got, want)
 	}
 }

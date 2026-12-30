@@ -63,6 +63,13 @@ shows how to check it. Or build it with Go 1.27 or newer:
 go install github.com/djordjelakicevic/seriesprune/cmd/seriesprune@latest
 ```
 
+To enable tab completion for comamnds, options, and option values, load the script from `seriesprune completion` (`bash`, `zsh`, `fish`, `powershell`), like --
+
+```sh
+source <(seriesprune completion bash)
+source <(seriesprune completion zsh)
+```
+
 ## Try it
 
 See what a single query uses:

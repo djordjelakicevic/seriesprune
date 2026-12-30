@@ -82,6 +82,8 @@ Tokens are read from the environment, never from flags:
 	}
 	flags := cmd.Flags()
 	flags.StringVar(&opts.target, "for", "", forCollector+", "+forServiceMonitor+" or "+forPrometheus)
+	// Add a completion registration for the --for flag.
+	_ = cmd.RegisterFlagCompletionFunc("for", cobra.FixedCompletions([]string{forCollector, forServiceMonitor, forPrometheus}, cobra.ShellCompDirectiveNoFileComp))
 	flags.StringVar(&opts.write, "write", "", "file with collector config to change, for --for "+forCollector)
 	opts.addFlags(cmd)
 	return cmd

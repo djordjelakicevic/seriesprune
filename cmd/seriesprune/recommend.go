@@ -73,6 +73,8 @@ are recognized in the query log and don't count as use.
 	opts.addFlags(cmd)
 	flags := cmd.Flags()
 	flags.StringVar(&opts.format, "format", "markdown", "markdown or json")
+	// Add a completion registration for the --format flag.
+	_ = cmd.RegisterFlagCompletionFunc("format", cobra.FixedCompletions([]string{"markdown", "json"}, cobra.ShellCompDirectiveNoFileComp))
 	flags.Float64Var(&opts.price, "price", 0, "what you pay for 1,000 active series per month, to show the savings in money")
 	flags.StringVar(&opts.currency, "currency", "USD", "currency of --price")
 	flags.StringArrayVar(&opts.ignoreUnnamed, "ignore-unnamed", nil,

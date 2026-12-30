@@ -1,11 +1,13 @@
 package main
 
 import (
+	"bytes"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -134,5 +136,20 @@ func TestGenerateWrite(t *testing.T) {
 	}
 	if _, err = runCLI("generate", report, "--for", "servicemonitor", "--mimir-url", "http://x", "--write", path); err == nil {
 		t.Error("--write with servicemonitor should fail")
+	}
+}
+
+func TestGenerateFlagCompletion(t *testing.T) {
+	var out bytes.Buffer
+	cmd := generateCommand()
+	cmd.SetOut(&out)
+	cmd.SetArgs([]string{"__complete", "--for", ""})
+	if err := cmd.Execute(); err != nil {
+		t.Fatal(err)
+	}
+	got := strings.Split(strings.TrimSpace(out.String()), "\n")
+	want := []string{forCollector, forServiceMonitor, forPrometheus, ":4"}
+	if !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
 	}
 }
